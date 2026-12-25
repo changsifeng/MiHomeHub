@@ -18,40 +18,28 @@ using MiHomeHub.Services.ThirdParty.Tuya;
 
 namespace MiHomeHub.Models;
 
-/// <summary>小米部分字段（房间 id、时间戳等）在不同接口里 string / Number 混用，统一按文本取。</summary>
-public sealed class LenientStringConverter : JsonConverter<string>
-{
-    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        switch (reader.TokenType)
-        {
-            case JsonTokenType.String:
-                return reader.GetString();
-            case JsonTokenType.Number:
-                return reader.TryGetInt64(out var l) ? l.ToString() : reader.GetDouble().ToString();
-            case JsonTokenType.True:
-                return "true";
-            case JsonTokenType.False:
-                return "false";
-            default:
-                return null;
-        }
-    }
-
-    public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) =>
-        writer.WriteStringValue(value);
-}
-
 public partial class MijiaDevice : ObservableObject, ICurtainMotorState
 {
-    [JsonPropertyName("did")] public string Did { get; set; } = "";
-    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    public MijiaDevice() : this(new MijiaDeviceDto()) { }
+
+    public MijiaDevice(MijiaDeviceDto info) => Info = info;
+
+    /// <summary>
+    /// 协议原始数据（身份 / 列表层），与安卓共用同一份 DTO。只读、永不整体替换：
+    /// 刷新时逐字段拷贝，避免按键卡与父设备、缓存实例之间别名共享。
+    /// </summary>
+    [JsonIgnore] public MijiaDeviceDto Info { get; }
+
+    [JsonPropertyName("did")] public string Did { get => Info.Did; set => Info.Did = value; }
+
+    /// <summary>显示名：本机改名后与 <see cref="CloudName"/> 分叉，不要当成云端原名。</summary>
+    [JsonPropertyName("name")] public string Name { get => Info.Name; set => Info.Name = value; }
 
     /// <summary>
     /// 米家下发的原名：本机改名后 Name 会换成用户起的名字，这一份留着，
     /// 「恢复默认名」和断网时的回填都靠它。随 devices.json 缓存一起落盘。
     /// </summary>
-    [JsonPropertyName("cloudName")] public string CloudName { get; set; } = "";
+    [JsonPropertyName("cloudName")] public string CloudName { get => Info.CloudName; set => Info.CloudName = value; }
 
     /// <summary>把界面显示名换成新名字（本机改名 / 恢复原名共用），并通知卡片标题与排序。</summary>
     public void SetDisplayName(string? name)
@@ -99,7 +87,7 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
         OnPropertyChanged(nameof(CardTooltip));
     }
     /// <summary>型号</summary>
-    [JsonPropertyName("model")] public string Model { get; set; } = "";
+    [JsonPropertyName("model")] public string Model { get => Info.Model; set => Info.Model = value; }
 
     /// <summary>
     /// 米家设备图标目录里的选中项 id（数字）。非 0 时对应 /v2/device/switch_subclass
@@ -107,9 +95,9 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
     /// </summary>
     [JsonPropertyName("subclass_id")]
     [JsonConverter(typeof(LenientStringConverter))]
-    public string? SubclassId { get; set; }
-    [JsonPropertyName("home_id")] public string HomeId { get; set; } = "";
-    [JsonPropertyName("uid")] public long Uid { get; set; }
+    public string? SubclassId { get => Info.SubclassId; set => Info.SubclassId = value; }
+    [JsonPropertyName("home_id")] public string HomeId { get => Info.HomeId; set => Info.HomeId = value; }
+    [JsonPropertyName("uid")] public long Uid { get => Info.Uid; set => Info.Uid = value; }
 
     /// <summary>
     /// 来自「共享设备」接口（device_list_page）时，记录它原本所属的家庭。
@@ -117,12 +105,12 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
     /// 合并进当前家庭前必须靠它（以及 did → 家庭映射）把别的家的设备挡掉，否则切家就串台。
     /// 只在内存里用，不落盘。
     /// </summary>
-    [JsonIgnore] public string SourceHomeId { get; set; } = "";
+    [JsonIgnore] public string SourceHomeId { get => Info.SourceHomeId; set => Info.SourceHomeId = value; }
 
     /// <summary>共享设备接口里 owner 的 uid：非 0 且不等于自己，说明是别人共享给我的设备。</summary>
-    [JsonIgnore] public long SharedOwnerUid { get; set; }
+    [JsonIgnore] public long SharedOwnerUid { get => Info.SharedOwnerUid; set => Info.SharedOwnerUid = value; }
 
-    [JsonPropertyName("isOnline")] public bool IsOnline { get; set; }
+    [JsonPropertyName("isOnline")] public bool IsOnline { get => Info.IsOnline; set => Info.IsOnline = value; }
 
     /// <summary>
     /// 灯组还在线、但组里有成员掉线：云端只给组一个总在线位，组卡要自己说清「部分离线」。
@@ -150,25 +138,25 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
     /// 米家的链路类型（pid）：0 = Wi-Fi、6 = 蓝牙直连、16 = 蓝牙 Mesh、17 = 设备组、21 = Zigbee。
     /// 蓝牙设备能不能连通由网关上报，云端在线位偶发滞后，排障时要靠它区分链路。
     /// </summary>
-    [JsonPropertyName("pid")] public int Pid { get; set; }
+    [JsonPropertyName("pid")] public int Pid { get => Info.Pid; set => Info.Pid = value; }
 
     /// <summary>蓝牙链路（蓝牙直连 / 蓝牙 Mesh）：在线位由网关上报，不能按 Wi-Fi 设备那样当成准的。</summary>
     [JsonIgnore] public bool IsBluetoothLink => Pid is 6 or 16;
 
-    [JsonPropertyName("spec_type")] public string SpecType { get; set; } = "";
+    [JsonPropertyName("spec_type")] public string SpecType { get => Info.SpecType; set => Info.SpecType = value; }
 
     /// <summary>
     /// 局域网 IP：设备列表原始响应里带 localip（Wi-Fi / 网线接入的设备才有）。
     /// 中枢网关的「自动化极客版」网页就在这个 IP 上，界面直接用它拼地址。
     /// </summary>
-    [JsonPropertyName("localip")] public string LocalIp { get; set; } = "";
+    [JsonPropertyName("localip")] public string LocalIp { get => Info.LocalIp; set => Info.LocalIp = value; }
 
     /// <summary>
     /// 旧 miIO 局域网协议的设备 token（设备列表原始响应的 token 字段，32 位十六进制）。
     /// 少数老设备（米家智能插座增强版）的功率只能走旧协议向设备直读，读取时才用；
     /// 不落盘，也不写进日志。
     /// </summary>
-    [JsonIgnore] public string MiiToken { get; set; } = "";
+    [JsonIgnore] public string MiiToken { get => Info.MiiToken; set => Info.MiiToken = value; }
 
     /// <summary>在线位轮询时顺带补上旧协议要用的 token 与局域网地址（地址只认合法的内网单播 IP）。</summary>
     public void ApplyLegacyMiioInfo(string? localIp, string? token)
@@ -196,18 +184,18 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
     /// 设备组（did 形如 group.xxx）的成员 did，来自云端 extra.member_list.member_ship 的键。
     /// 普通设备为空；落进 devices.json 缓存，重启后不用重新解析原始响应。
     /// </summary>
-    [JsonPropertyName("groupMembers")] public List<string> GroupMembers { get; set; } = new();
+    [JsonPropertyName("groupMembers")] public List<string> GroupMembers { get => Info.GroupMembers; set => Info.GroupMembers = value; }
 
     /// <summary>
     /// 米家这边的身份线索（did、去掉 x. 前缀的主体、extra 里的 sn 等，来自设备列表原始响应）：
     /// 同一台设备如果也挂在第三方云账号下（如石头账号绑定进米家），靠它认出是同一台，不重复显示。
     /// </summary>
-    [JsonPropertyName("identityHints")] public List<string> IdentityHints { get; set; } = new();
+    [JsonPropertyName("identityHints")] public List<string> IdentityHints { get => Info.IdentityHints; set => Info.IdentityHints = value; }
 
     /// <summary>
     /// 由房间归属填充，接口本身不带；带 JsonPropertyName 是为了 devices.json 本地缓存能还原房间。
     /// </summary>
-    [JsonPropertyName("roomName")] public string RoomName { get; set; } = "未分配房间";
+    [JsonPropertyName("roomName")] public string RoomName { get => Info.RoomName; set => Info.RoomName = value; }
 
     /// <summary>改写房间名并刷新卡片副标题（本地房间覆盖、组房间推断都走这里）。</summary>
     public void SetRoomName(string? room)
@@ -236,7 +224,7 @@ public partial class MijiaDevice : ObservableObject, ICurtainMotorState
     /// 设备自己的封面图地址，来自设备列表原始字段（自定义封面上传的 devPicInfo.logo，或云端按设备下发的 icon）。
     /// 米家展示顺序是「设备封面 > 型号产品图」，产品配置里没有该型号时（如 togo.light.t1）就靠这个拿图。
     /// </summary>
-    [JsonPropertyName("customIconUrl")] public string? CustomIconUrl { get; set; }
+    [JsonPropertyName("customIconUrl")] public string? CustomIconUrl { get => Info.CustomIconUrl; set => Info.CustomIconUrl = value; }
 
     /// <summary>产品真机图，按型号异步取到后回填；为空时卡片用矢量图标。</summary>
     [property: JsonIgnore] [ObservableProperty] private Bitmap? _icon;
@@ -6403,25 +6391,6 @@ public sealed partial class ConsumableState : ObservableObject
         OnPropertyChanged(nameof(ValueText));
         OnPropertyChanged(nameof(Fraction));
     }
-}
-
-public class MijiaHome
-{
-    [JsonPropertyName("id")] public string Id { get; set; } = "";
-    [JsonPropertyName("name")] public string Name { get; set; } = "";
-    [JsonPropertyName("uid")] public long Uid { get; set; }
-
-    [JsonPropertyName("roomlist")] public List<MijiaRoom> Rooms { get; set; } = new();
-}
-
-public class MijiaRoom
-{
-    [JsonPropertyName("id")]
-    [JsonConverter(typeof(LenientStringConverter))]
-    public string Id { get; set; } = "";
-
-    [JsonPropertyName("name")] public string Name { get; set; } = "";
-    [JsonPropertyName("dids")] public List<string> Dids { get; set; } = new();
 }
 
 // 场景 / 自动化模型见 Models/MijiaScene.cs（探针确认的完整结构）。
