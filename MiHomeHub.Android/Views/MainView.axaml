@@ -293,6 +293,6 @@
                     </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
-        </DockPanel>
+        </Grid>
     </DockPanel>
 </UserControl>
