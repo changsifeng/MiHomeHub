@@ -103,6 +103,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Install Android SDK dependencies
+        run: dotnet build MiHomeHub.Android/MiHomeHub.Android.csproj -t:InstallAndroidDependencies -f net10.0-android -p:AcceptAndroidSDKLicenses=true "-p:AndroidSdkDirectory=$ANDROID_HOME" "-p:JavaSdkDirectory=$JAVA_HOME" 2>&1 | tee deps.log
       - name: Publish x86_64 APK
         run: |
           set -o pipefail
@@ -134,7 +136,7 @@ jobs:
           git config user.email github-actions@github.com
           git checkout --orphan screenshots-tmp
           git rm -rf --cached . >/dev/null 2>&1 || true
-          git add -f screenshot-login.png ui.xml publish.log 2>/dev/null || git add -f publish.log
+          git add -f screenshot-login.png ui.xml publish.log deps.log 2>/dev/null || git add -f publish.log
           git commit -m "screenshot run ${{ github.run_number }} ${{ github.sha }}"
           git push -f origin HEAD:screenshots
 
