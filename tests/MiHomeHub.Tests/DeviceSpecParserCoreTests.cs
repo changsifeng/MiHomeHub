@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Feiyu / changsifeng
 // SPDX-License-Identifier: GPL-3.0-only
 
+using System.Linq;
 using System.Text.Json;
 using MiHomeHub.Services;
 using Xunit;
@@ -46,7 +47,9 @@ public class DeviceSpecParserCoreTests
         """;
         var spec = DeviceSpecParser.ParseRoot(JsonDocument.Parse(json).RootElement, SpecLocalizer.Chinese);
         Assert.True(spec.Valid);
-        Assert.Contains(spec.Properties, p => p.Name == "on" && p.Desc == "开关");
+        var dump = string.Join(", ", spec.Properties.Select(p => $"{p.Name}={p.Desc}")) +
+                   " | " + string.Join(", ", spec.Actions.Select(a => $"{a.Name}={a.Desc}"));
+        Assert.True(spec.Properties.Any(p => p.Name == "on" && p.Desc == "开关"), dump);
         Assert.Contains(spec.Properties, p => p.Name == "volume" && p.Desc == "音量");
         var mode = Assert.Single(spec.Properties, p => p.Name == "mode");
         Assert.Equal("模式", mode.Desc);
