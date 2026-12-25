@@ -1267,7 +1267,7 @@ public static class CameraGo2Rtc
         {
             var auth = MijiaAuth.LoadCurrent();
             if (auth.Auth.UserId != uid || ct.IsCancellationRequested) return null;
-            using var client = new MijiaClient(auth);
+            using var client = DesktopMijiaClient.Create(auth);
             var devices = client.GetAllDevicesAsync().WaitAsync(TimeSpan.FromSeconds(5), ct).GetAwaiter().GetResult();
             return devices.FirstOrDefault(device => device.Did == did)?.LocalIp;
         }

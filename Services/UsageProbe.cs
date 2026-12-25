@@ -69,7 +69,7 @@ internal static class UsageProbe
             }
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
 
         // 目标设备：devices.json 里的燃气热水器（没有就退到第一个 water-heater 规格设备）
         var target = FindTarget();

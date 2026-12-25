@@ -53,8 +53,8 @@ internal static class LightProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
-        var devices = await client.GetAllDevicesAsync();
+        var client = DesktopMijiaClient.Create(auth);
+        var devices = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var lights = devices
             .Where(d => d.IsLight && (string.IsNullOrWhiteSpace(keyword) || d.Name.Contains(keyword, StringComparison.Ordinal)))
             .ToList();

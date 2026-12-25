@@ -37,7 +37,7 @@ internal static class CameraPtzProbe
             return;
         }
 
-        using var client = new MijiaClient(auth);
+        using var client = DesktopMijiaClient.Create(auth);
         if (mode == "scan")
         {
             var keys = new List<(string Did, int Siid, int Piid)>();

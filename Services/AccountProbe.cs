@@ -76,7 +76,7 @@ internal static class AccountProbe
         lines.Add($"userId={auth.Auth.UserId}  cUserId={auth.Auth.CUserId}");
         lines.Add("");
 
-        using var client = new MijiaClient(auth);
+        using var client = DesktopMijiaClient.Create(auth);
 
         // ── 一、候选账号路径 ──
         lines.Add("── 候选账号接口（api.mijia.tech/app）──");

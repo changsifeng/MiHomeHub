@@ -68,7 +68,7 @@ internal static class ScaleProbe
             }
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         W($"uid = {client.UserId}");
 
         var target = FindTarget(didArg);

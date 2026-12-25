@@ -76,7 +76,7 @@ internal static class SceneProbe
             }
         }
 
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         List<MijiaHome> homes;
         try
@@ -391,7 +391,7 @@ internal static class SceneProbe
             if (!ok) { Finish(); return; }
         }
 
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         List<MijiaScene> scenes;
         try
@@ -494,7 +494,7 @@ internal static class SceneProbe
             if (!ok) { Finish(); return; }
         }
 
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         List<MijiaScene> scenes;
         try
@@ -697,7 +697,7 @@ internal static class SceneProbe
             W($".. serviceToken 续期{(ok ? "成功" : "失败：" + (auth.LastRefreshError ?? "未知"))}");
             if (!ok) { Finish(); return; }
         }
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var home = await FirstHomeAsync();
         if (home == null) { W("!! 没有家庭"); Finish(); return; }
@@ -955,7 +955,7 @@ internal static class SceneProbe
             W($".. serviceToken 续期{(ok ? "成功" : "失败：" + (auth.LastRefreshError ?? "未知"))}");
             if (!ok) { Finish(); return; }
         }
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var home = await FirstHomeAsync();
         if (home == null) { W("!! 没有家庭"); Finish(); return; }

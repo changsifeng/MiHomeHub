@@ -33,10 +33,18 @@ PR3a（Auth 接口化 + 摄像头云回看进 Core）：
 - `Services/MijiaAuth.cs` — 扫码登录/续期协议；存储与日志经构造注入，静态入口由壳 Configure 一次
 - `Services/CameraMedia/CameraCloudClient.cs`、`CloudClip.cs` — 云回看事件/录像/缩略图；参数收 `MijiaDeviceDto`，缓存路径由调用方拼
 
+PR3b（MijiaClient 进 Core）：
+
+- `Services/MijiaClient.cs` — 米家云端 API 客户端；构造收 `AuthData`，设备列表返回 `MijiaDeviceDto`
+- `Services/IThirdPartyDeviceBridge.cs` — 第三方读写分流桥（桌面适配 ThirdPartyHub，安卓可传 null 全走云端）
+- `Services/SceneVersion.cs` — 场景版本 DTO + `ISceneVersionStore`（桌面落盘实现留桌面，安卓可传 null）
+- `Services/LegacyMiioPower.cs` — 旧 miIO 局域网协议读功率
+- `Services/IdentityHints.cs` — 设备身份线索提取纯函数
+- `Models/ControlParams.cs` — 灯/空调/窗帘纯标量控制参数 + `CurtainPositionRef`；桌面 Schema 重载在桌面扩展方法里转发
+
 ## 后续计划
 
-- PR3b：`MijiaClient` 接口化（第三方分流/场景版本）进 Core
-- PR4：安卓壳（Avalonia 12）最小登录闭环
+- PR4：安卓壳（Avalonia 12）最小登录闭环（先验证手机登录方式）
 
 ## 验收
 

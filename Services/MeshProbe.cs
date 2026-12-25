@@ -42,7 +42,7 @@ internal static class MeshProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         var homes = await client.GetHomesAsync(forceRefresh: true);
         lines.Add($"家庭 {homes.Count} 个");
         foreach (var home in homes)
@@ -50,7 +50,7 @@ internal static class MeshProbe
             List<MijiaDevice> devices;
             try
             {
-                devices = await client.GetDevicesAsync(home);
+                devices = (await client.GetDevicesAsync(home)).Select(d => new MijiaDevice(d)).ToList();
             }
             catch (Exception ex)
             {

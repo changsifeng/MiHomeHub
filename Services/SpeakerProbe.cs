@@ -49,8 +49,8 @@ internal static class SpeakerProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
-        var devices = await client.GetAllDevicesAsync();
+        var client = DesktopMijiaClient.Create(auth);
+        var devices = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var speakers = devices.Where(d => (d.SpecType ?? "").Contains("speaker", StringComparison.Ordinal)).ToList();
         W($"设备总数 {devices.Count}，候选音箱 {speakers.Count}");
 
@@ -160,9 +160,9 @@ internal static class SpeakerProbe
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); return; }
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync()) { W("!! 续期失败"); return; }
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
 
-        var device = (await client.GetAllDevicesAsync()).FirstOrDefault(d => d.Did == did);
+        var device = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).FirstOrDefault(d => d.Did == did);
         if (device == null) { W($"!! 找不到设备 {did}"); return; }
 
         W($"设备：{device.Name} ({device.Did})");
@@ -225,8 +225,8 @@ internal static class SpeakerProbe
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); Flush(); return; }
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync()) { W($"!! 续期失败：{auth.LastRefreshError ?? "未知"}"); Flush(); return; }
 
-        var client = new MijiaClient(auth);
-        var devices = await client.GetAllDevicesAsync();
+        var client = DesktopMijiaClient.Create(auth);
+        var devices = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var speakers = devices.Where(d => (d.SpecType ?? "").Contains("speaker", StringComparison.Ordinal)).ToList();
         if (!string.IsNullOrWhiteSpace(did))
             speakers = speakers.Where(d => d.Did == did).ToList();
@@ -316,7 +316,7 @@ internal static class SpeakerProbe
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { Console.WriteLine("!! 没有登录态"); return; }
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync()) { Console.WriteLine("!! 续期失败"); return; }
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         var map = await client.ReadPropsAsync(new List<(string, int, int)> { (did, 3, 1) });
         var v = map.TryGetValue((did, 3, 1), out var val) ? Show(val) : "<null>";
         Console.WriteLine($"{DateTime.Now:HH:mm:ss} playing-state={v}");
@@ -337,7 +337,7 @@ internal static class SpeakerProbe
         var auth = MijiaAuth.LoadOrEmpty();
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { Console.WriteLine("!! 没有登录态"); return; }
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync()) { Console.WriteLine("!! 续期失败"); return; }
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
 
         var (bytes, nonce) = await client.PostSignedAsync("/miotspec/device/getspec",
             new { did, force = false, language = "zh_CN" });

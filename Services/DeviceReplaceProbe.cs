@@ -64,7 +64,7 @@ internal static class DeviceReplaceProbe
             W($".. serviceToken 续期{(ok ? "成功" : "失败：" + (auth.LastRefreshError ?? "未知"))}");
             if (!ok) { Finish(); return; }
         }
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var homes = await _client.GetHomesAsync(forceRefresh: true);
         if (homes.Count == 0) { W("!! 没有家庭"); Finish(); return; }
@@ -85,7 +85,7 @@ internal static class DeviceReplaceProbe
         List<MijiaScene> scenes;
         try
         {
-            devices = await _client!.GetDevicesAsync(home);
+            devices = (await _client!.GetDevicesAsync(home)).Select(d => new MijiaDevice(d)).ToList();
             scenes = (await _client.GetSceneBundleAsync())
                 .Where(s => string.Equals(s.HomeId, home.Id, StringComparison.Ordinal))
                 .ToList();

@@ -2195,7 +2195,7 @@ HomeWatchTick();
             }
         }
         _client?.Dispose();
-        _client = new MijiaClient(_auth);
+        _client = DesktopMijiaClient.Create(_auth);
         await LoadDevicesAsync();
         // 头像晚一步补，不挡设备列表上屏
         _ = LoadAccountProfileAsync();
@@ -2514,10 +2514,10 @@ HomeWatchTick();
     /// </summary>
     private async Task<List<MijiaDevice>> LoadHomeDevicesAsync(MijiaHome home)
     {
-        var devices = await _client!.GetDevicesAsync(home);
+        var devices = (await _client!.GetDevicesAsync(home)).Select(d => new MijiaDevice(d)).ToList();
         try
         {
-            _sharedDevices ??= await _client.GetSharedDevicesAsync();
+            _sharedDevices ??= (await _client.GetSharedDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
             // did → 家庭：各家庭自己的设备清单反查归属，明确属于别的家的直接跳过
             var homeMap = await _client.GetDeviceHomeMapAsync();
             var myUid = long.TryParse(_client.UserId, out var uid) ? uid : 0;
@@ -2924,7 +2924,7 @@ HomeWatchTick();
         _lastOnlineFlagsAt = now;
         try
         {
-            var fresh = await client.GetDevicesAsync(home);
+            var fresh = (await client.GetDevicesAsync(home)).Select(d => new MijiaDevice(d)).ToList();
             if (!IsCurrentPoll()) return;
             var byDid = new Dictionary<string, MijiaDevice>(StringComparer.Ordinal);
             foreach (var d in fresh)
@@ -2935,7 +2935,7 @@ HomeWatchTick();
             {
                 try
                 {
-                    personal = await client.GetSharedDevicesAsync();
+                    personal = (await client.GetSharedDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
                     // 家庭清单是主来源，个人清单只补家庭里没有的那几台
                     foreach (var d in personal)
                         if (!string.IsNullOrEmpty(d.Did)) byDid.TryAdd(d.Did, d);

@@ -53,14 +53,14 @@ internal static class CreateProbe
         if (string.IsNullOrEmpty(auth.Auth.ServiceToken)) { W("!! 没有登录态"); await FinishAsync(); return; }
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync())
         { W($"!! 续期失败：{auth.LastRefreshError ?? "未知"}"); await FinishAsync(); return; }
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
 
         var homes = await client.GetHomesAsync(forceRefresh: true);
         var home = homes.FirstOrDefault();
         if (home == null) { W("!! 没有家庭"); await FinishAsync(); return; }
         W($"家庭：{home.Name} id={home.Id}");
 
-        var devices = await client.GetAllDevicesAsync();
+        var devices = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var dev = devices.FirstOrDefault(d => !string.IsNullOrEmpty(d.Did));
         if (dev == null) { W("!! 没有设备"); await FinishAsync(); return; }
         W($"测试设备：{dev.Name} did={dev.Did} model={dev.Model}");

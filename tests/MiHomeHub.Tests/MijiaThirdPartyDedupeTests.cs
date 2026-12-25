@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using MiHomeHub.Models;
+using MiHomeHub.Services;
 using MiHomeHub.Services.ThirdParty;
 using Xunit;
 
@@ -42,7 +43,7 @@ public sealed class MijiaThirdPartyDedupeTests
     {
         using var doc = JsonDocument.Parse(
             $"{{\"did\":\"1234567890\",\"model\":\"roborock.vacuum.a306\",\"extra\":\"{{\\\"sn\\\":\\\"{Duid}\\\",\\\"fw_ver\\\":\\\"4.3.9_1234\\\"}}\"}}");
-        var hints = MijiaThirdPartyDedupe.ExtractIdentityHints(doc.RootElement);
+        var hints = IdentityHints.ExtractIdentityHints(doc.RootElement);
         Assert.Contains(Duid, hints);
 
         var mijia = new MijiaDevice
@@ -125,7 +126,7 @@ public sealed class MijiaThirdPartyDedupeTests
     {
         using var doc = JsonDocument.Parse(
             $"{{\"did\":\"x.abc12345\",\"extra\":{{\"deviceSn\":\"{Duid}\",\"fw\":\"1.2.3\"}}}}");
-        var hints = MijiaThirdPartyDedupe.ExtractIdentityHints(doc.RootElement);
+        var hints = IdentityHints.ExtractIdentityHints(doc.RootElement);
 
         Assert.Contains(Duid, hints);
         Assert.Contains("abc12345", hints);
