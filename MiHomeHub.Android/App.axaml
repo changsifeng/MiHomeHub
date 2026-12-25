@@ -4,4 +4,32 @@
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PageBackground" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#E3E6EA" />
+                    <SolidColorBrush x:Key="PrimaryText" Color="#1A1D21" />
+                    <SolidColorBrush x:Key="SecondaryText" Color="#7A828C" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#FF6A00" />
+                    <SolidColorBrush x:Key="OnlineBrush" Color="#22B573" />
+                    <SolidColorBrush x:Key="OfflineBrush" Color="#C4C9CF" />
+                    <SolidColorBrush x:Key="NavBackground" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PageBackground" Color="#14171B" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#1F242B" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#2C333D" />
+                    <SolidColorBrush x:Key="PrimaryText" Color="#F2F4F7" />
+                    <SolidColorBrush x:Key="SecondaryText" Color="#9AA4B0" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#FF7A1A" />
+                    <SolidColorBrush x:Key="OnlineBrush" Color="#2ECC71" />
+                    <SolidColorBrush x:Key="OfflineBrush" Color="#4A525C" />
+                    <SolidColorBrush x:Key="NavBackground" Color="#1A1F26" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

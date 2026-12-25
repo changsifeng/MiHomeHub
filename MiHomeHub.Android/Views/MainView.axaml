@@ -3,40 +3,228 @@
              xmlns:vm="using:MiHomeHub.Android.ViewModels"
              xmlns:models="using:MiHomeHub.Models"
              x:Class="MiHomeHub.Android.Views.MainView"
-             x:DataType="vm:MainViewModel">
-    <DockPanel Margin="16">
-        <StackPanel DockPanel.Dock="Top" Spacing="8">
-            <TextBlock Text="MiHomeHub" FontSize="24" FontWeight="Bold" />
-            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource PageBackground}">
+    <DockPanel>
+        <!-- 顶部标题 -->
+        <StackPanel DockPanel.Dock="Top" Margin="20,18,20,8" Spacing="2">
+            <TextBlock Text="MiHomeHub" FontSize="26" FontWeight="Bold"
+                       Foreground="{DynamicResource PrimaryText}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="13" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SecondaryText}" />
         </StackPanel>
 
+        <!-- 底部导航 -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource NavBackground}"
+                BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0"
+                IsVisible="{Binding IsLoggedIn}">
+            <Grid ColumnDefinitions="*,*,*" Margin="8,6">
+                <Button Grid.Column="0" Content="🏠 设备" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Background="Transparent"
+                        Command="{Binding SelectTabCommand}" CommandParameter="0" />
+                <Button Grid.Column="1" Content="✨ 场景" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Background="Transparent"
+                        Command="{Binding SelectTabCommand}" CommandParameter="1" />
+                <Button Grid.Column="2" Content="👤 我的" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" Background="Transparent"
+                        Command="{Binding SelectTabCommand}" CommandParameter="2" />
+            </Grid>
+        </Border>
+
         <!-- 未登录：扫码 -->
-        <StackPanel Spacing="12" VerticalAlignment="Center"
+        <StackPanel Spacing="14" VerticalAlignment="Center" Margin="24"
                     IsVisible="{Binding !IsLoggedIn}">
-            <Image Source="{Binding QrImage}" Width="260" Height="260"
-                   HorizontalAlignment="Center" />
+            <Border Background="White" CornerRadius="16" Padding="16"
+                    HorizontalAlignment="Center" IsVisible="{Binding QrImage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Image Source="{Binding QrImage}" Width="240" Height="240" />
+            </Border>
             <Button Content="获取二维码登录" Command="{Binding QrLoginCommand}"
-                    HorizontalAlignment="Center" />
+                    HorizontalAlignment="Center" Padding="24,10" />
             <Button Content="取消" Command="{Binding CancelLoginCommand}"
                     HorizontalAlignment="Center" IsVisible="{Binding IsBusy}" />
         </StackPanel>
 
-        <!-- 已登录：设备列表（只读，控制在 PR5） -->
-        <DockPanel IsVisible="{Binding IsLoggedIn}">
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12">
-                <Button Content="刷新" Command="{Binding RefreshDevicesCommand}" />
-                <Button Content="退出登录" Command="{Binding LogoutCommand}" />
-            </StackPanel>
-            <ListBox ItemsSource="{Binding Devices}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="models:MijiaDeviceDto">
-                        <StackPanel Margin="4">
-                            <TextBlock Text="{Binding Name}" FontSize="16" />
-                            <TextBlock Text="{Binding Model}" FontSize="12" Opacity="0.6" />
+        <!-- 设备页：房间分组卡片 -->
+        <ScrollViewer IsVisible="{Binding ShowDevicesTab}">
+            <ItemsControl ItemsSource="{Binding RoomGroups}" Margin="16,4,16,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RoomGroupViewModel">
+                        <StackPanel Spacing="10" Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding RoomName}" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryText}" />
+                                <TextBlock Text="{Binding CountText}" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryText}" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Devices}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DeviceCardViewModel">
+                                        <Border Width="168" Margin="0,0,10,10" Padding="14"
+                                                CornerRadius="16" BorderThickness="1"
+                                                Background="{DynamicResource CardBackground}"
+                                                BorderBrush="{DynamicResource CardBorder}">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Text="{Binding Glyph}" FontSize="26" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                                                                VerticalAlignment="Top">
+                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                                                 Fill="{DynamicResource OnlineBrush}"
+                                                                 IsVisible="{Binding IsOnline}" />
+                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                                                                 Fill="{DynamicResource OfflineBrush}"
+                                                                 IsVisible="{Binding !IsOnline}" />
+                                                        <TextBlock Text="{Binding OnlineText}" FontSize="11"
+                                                                   Foreground="{DynamicResource SecondaryText}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Button Content="{Binding Name}" Command="{Binding OpenCommand}"
+                                                        Background="Transparent" Padding="0"
+                                                        HorizontalAlignment="Left" FontSize="15"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{DynamicResource PrimaryText}" />
+                                                <TextBlock Text="{Binding Model}" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource SecondaryText}" />
+                                                <ToggleSwitch IsChecked="{Binding IsOn, Mode=OneWay}"
+                                                              Command="{Binding ToggleCommand}"
+                                                              IsVisible="{Binding HasQuickSwitch}"
+                                                              OnContent="开" OffContent="关" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- 场景页 -->
+        <DockPanel IsVisible="{Binding ShowScenesTab}" Margin="16,4,16,16">
+            <Button DockPanel.Dock="Bottom" Content="刷新场景" Margin="0,10,0,0"
+                    Command="{Binding RefreshScenesCommand}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center" />
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Scenes}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:MijiaScene">
+                            <Border Margin="0,0,0,10" Padding="16" CornerRadius="16" BorderThickness="1"
+                                    Background="{DynamicResource CardBackground}"
+                                    BorderBrush="{DynamicResource CardBorder}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource PrimaryText}" />
+                                    <Button Grid.Column="1" Content="执行" Padding="18,8"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).RunSceneCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- 我的页 -->
+        <StackPanel IsVisible="{Binding ShowMeTab}" Margin="16,8,16,16" Spacing="12">
+            <Border Padding="16" CornerRadius="16" BorderThickness="1"
+                    Background="{DynamicResource CardBackground}"
+                    BorderBrush="{DynamicResource CardBorder}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="账号" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryText}" />
+                    <TextBlock Text="{Binding AccountText}" FontSize="13"
+                               Foreground="{DynamicResource SecondaryText}" />
+                </StackPanel>
+            </Border>
+            <Button Content="刷新设备" Command="{Binding RefreshDevicesCommand}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,12" />
+            <Button Content="退出登录" Command="{Binding LogoutCommand}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,12" />
+        </StackPanel>
+
+        <!-- 设备详情：通用 MIoT 面板 -->
+        <DockPanel IsVisible="{Binding ShowDetail}" Margin="16,0,16,16">
+            <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Content="‹ 返回" Command="{Binding BackToListCommand}"
+                            Background="Transparent" Padding="0,4,12,4" FontSize="15" />
+                    <TextBlock Grid.Column="1" Text="{Binding DetailTitle}" FontSize="19"
+                               FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource PrimaryText}" />
+                    <Button Grid.Column="2" Content="刷新" Command="{Binding RefreshDetailCommand}"
+                            Background="Transparent" Padding="12,4,0,4" />
+                </Grid>
+                <TextBlock Text="{Binding DetailSubtitle}" FontSize="12"
+                           Foreground="{DynamicResource SecondaryText}" />
+                <TextBlock Text="{Binding DetailStatus}" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+            <ScrollViewer>
+                <StackPanel Spacing="10">
+                    <ItemsControl ItemsSource="{Binding DetailProperties}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SpecPropertyViewModel">
+                                <Border Margin="0,0,0,10" Padding="16" CornerRadius="16" BorderThickness="1"
+                                        Background="{DynamicResource CardBackground}"
+                                        BorderBrush="{DynamicResource CardBorder}">
+                                    <StackPanel Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource PrimaryText}" />
+                                                <TextBlock Text="{Binding ServiceTitle}" FontSize="11"
+                                                           Foreground="{DynamicResource SecondaryText}" />
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding BoolValue}"
+                                                          IsVisible="{Binding IsToggle}"
+                                                          OnContent="开" OffContent="关" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ValueText}" FontSize="15"
+                                                       VerticalAlignment="Center"
+                                                       IsVisible="{Binding IsValue}"
+                                                       Foreground="{DynamicResource PrimaryText}" />
+                                        </Grid>
+                                        <StackPanel IsVisible="{Binding IsSlider}" Spacing="2">
+                                            <Slider Minimum="{Binding Min}" Maximum="{Binding Max}"
+                                                    Value="{Binding SliderValue}" />
+                                            <TextBlock Text="{Binding SliderText}" FontSize="13"
+                                                       HorizontalAlignment="Right"
+                                                       Foreground="{DynamicResource SecondaryText}" />
+                                        </StackPanel>
+                                        <ComboBox ItemsSource="{Binding Options}"
+                                                  SelectedItem="{Binding SelectedOption}"
+                                                  IsVisible="{Binding IsChoice}"
+                                                  HorizontalAlignment="Stretch">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="models:SpecOptionDef">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding DetailActions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SpecActionViewModel">
+                                <Button Content="{Binding Title}" Command="{Binding RunCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Padding="0,12" Margin="0,0,0,10" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
         </DockPanel>
     </DockPanel>
 </UserControl>
