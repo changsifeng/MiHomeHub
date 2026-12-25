@@ -129,3 +129,6 @@ diag-*.png
 web3d/plan.local.json
 Glass.exp
 Glass.lib
+*.keystore
+*.apk
+*.aab
