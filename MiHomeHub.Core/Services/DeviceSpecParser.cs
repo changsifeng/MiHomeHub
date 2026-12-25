@@ -11,12 +11,20 @@ using MiHomeHub.Models;
 namespace MiHomeHub.Services;
 
 /// <summary>
-/// 规格文案本地化回调：Core 解析器只认这组委托，桌面注入 SpecZh + MiotStdLib
-/// （词表与官方规格库缓存留在桌面），安卓传 null 时用规格自带 comment/description。
+/// 规格文案本地化回调：Core 解析器只认这组委托。安卓注入 <see cref="Chinese"/>（Core 内 SpecZh 词表），
+/// 桌面再叠加 MiotStdLib 官方规格库。
 /// </summary>
 public sealed class SpecLocalizer
 {
     public static readonly SpecLocalizer None = new();
+
+    /// <summary>中文化：SpecZh 词表（短名/整句/逐词/枚举值），翻不出的保留原文。</summary>
+    public static readonly SpecLocalizer Chinese = new()
+    {
+        Localize = SpecZh.Localize,
+        TranslateName = SpecZh.TranslateName,
+        LocalizeValue = SpecZh.LocalizeValue
+    };
 
     public bool RawEnglish { get; init; }
     public Func<string?, string?> Localize { get; init; } = static s => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

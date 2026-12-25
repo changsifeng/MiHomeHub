@@ -22,6 +22,11 @@ internal sealed class Program
         AppPaths.TryMigrateLegacy();
         AppPaths.TryMigrateLayout();
 
+        // 规格中文化开关（词表已抽进 Core 共用）：标记文件语义与抽离前一致。
+        SpecZh.RawEnglish = System.IO.File.Exists(System.IO.Path.Combine(AppPaths.Dir, "spec-raw-en"));
+        SpecZh.Disabled = SpecZh.RawEnglish ||
+            System.IO.File.Exists(System.IO.Path.Combine(AppPaths.Dir, "spec-zh-off"));
+
         // 隐私锁定密码要早于主视图模型 / 托盘菜单读出来：设置页的开关状态、托盘里的「锁定」入口
         // 都按「有没有设过密码」决定，晚一步首帧就是错的
         Services.PrivacyLockStore.Load();

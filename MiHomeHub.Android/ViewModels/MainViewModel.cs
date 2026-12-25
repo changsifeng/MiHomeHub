@@ -44,7 +44,7 @@ public partial class MainViewModel : ObservableObject
     public bool IsDevicesTabSelected => SelectedTab == 0;
     public bool IsScenesTabSelected => SelectedTab == 1;
     public bool IsMeTabSelected => SelectedTab == 2;
-    public string VersionText => "0.3.0";
+    public string VersionText => "0.3.1";
     public string AccountText => IsLoggedIn ? $"已登录 · 账号 {_auth.Auth.UserId}" : "未登录";
     public string DetailTitle => SelectedDevice?.Name ?? "";
     public string DetailSubtitle => SelectedDevice == null
@@ -255,7 +255,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             var root = await Client.GetSpecAsync(device.Did);
-            var parsed = DeviceSpecParser.ParseRoot(root);
+            var parsed = DeviceSpecParser.ParseRoot(root, SpecLocalizer.Chinese);
             if (parsed.Valid) { _specCache[key] = parsed; return (parsed, null); }
             errors.Add("设备级规格为空");
         }
@@ -268,7 +268,7 @@ public partial class MainViewModel : ObservableObject
                 var url = "https://miot-spec.org/miot-spec-v2/instance?type=" + Uri.EscapeDataString(type);
                 var json = await SpecHttp.GetStringAsync(url);
                 using var doc = JsonDocument.Parse(json);
-                var parsed = DeviceSpecParser.ParseRoot(doc.RootElement);
+                var parsed = DeviceSpecParser.ParseRoot(doc.RootElement, SpecLocalizer.Chinese);
                 if (parsed.Valid) { _specCache[key] = parsed; return (parsed, null); }
                 errors.Add($"公开规格为空（{type}）");
             }

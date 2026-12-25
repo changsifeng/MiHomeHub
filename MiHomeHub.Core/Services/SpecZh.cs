@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Text.RegularExpressions;
 
 namespace MiHomeHub.Services;
@@ -18,15 +17,14 @@ public static class SpecZh
 {
     /// <summary>
     /// 对照规格原文用的临时开关，只在启动时读一次，删掉标记文件重启即恢复：
-    /// 数据目录放 spec-zh-off → 关掉下面这套词表，英文 description 原样显示，规格自带的中文 comment 仍保留；
+    /// 桌面数据目录放 spec-zh-off → 关掉下面这套词表，英文 description 原样显示，规格自带的中文 comment 仍保留；
     /// 放 spec-raw-en → 连中文 comment 也不看，界面回到纯英文原文。
     /// </summary>
-    public static bool Disabled { get; } =
-        File.Exists(Path.Combine(AppPaths.Dir, "spec-zh-off")) ||
-        File.Exists(Path.Combine(AppPaths.Dir, "spec-raw-en"));
+    // 开关由宿主在启动时注入（桌面读数据目录标记文件 spec-zh-off / spec-raw-en，安卓默认全开中文化）。
+    public static bool Disabled { get; set; }
 
     /// <summary>纯英文原文：忽略规格里的中文 comment，只按英文 description 显示。</summary>
-    public static bool RawEnglish { get; } = File.Exists(Path.Combine(AppPaths.Dir, "spec-raw-en"));
+    public static bool RawEnglish { get; set; }
 
     /// <summary>文本里有汉字就当作已经是中文，不再走翻译。</summary>
     public static bool HasCjk(string? text)
