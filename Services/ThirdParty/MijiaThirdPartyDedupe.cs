@@ -15,7 +15,7 @@ namespace MiHomeHub.Services.ThirdParty;
 /// 不去重就会在房间和第三方入口各出现一次。这里用米家设备的身份线索认出同一台，第三方那边不再重复显示。
 /// </summary>
 internal static class MijiaThirdPartyDedupe
-    };
+{
 
     /// <summary>米家清单里认出来的身份集合：设备身份线索 + 石头设备的「型号|名称」兜底索引。</summary>
     internal sealed class Identity
