@@ -3,7 +3,7 @@
              xmlns:vm="using:MiHomeHub.Android.ViewModels"
              xmlns:models="using:MiHomeHub.Models"
              x:Class="MiHomeHub.Android.Views.MainView"
-             x:DataType="vm:MainViewModel"
+             x:DataType="vm:MainViewModel" FontFamily="sans-serif"
              Background="{DynamicResource PageBackground}">
     <DockPanel>
         <!-- 顶部标题（登录后） -->
@@ -46,7 +46,7 @@
         </Border>
 
         <!-- 未登录：扫码，整体垂直居中，所有元素水平居中 -->
-        <Grid IsVisible="{Binding !IsLoggedIn}">
+        <Grid IsVisible="{Binding !IsLoggedIn}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <StackPanel Spacing="16" VerticalAlignment="Center" HorizontalAlignment="Center"
                         Margin="32,0">
                 <TextBlock Text="MiHomeHub" FontSize="24" FontWeight="Bold"

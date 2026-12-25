@@ -3,6 +3,8 @@
              x:Class="MiHomeHub.Android.App">
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="TextBlock"><Setter Property="FontFamily" Value="sans-serif" /></Style>
+        <Style Selector="Button"><Setter Property="FontFamily" Value="sans-serif" /></Style>
         <!-- 底部导航：图标+文字居中，选中主色 / 未选中灰 -->
         <Style Selector="Button.nav">
             <Setter Property="Background" Value="Transparent" />
