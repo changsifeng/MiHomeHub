@@ -15,10 +15,10 @@ namespace MiHomeHub.Services;
 /// </summary>
 public static class IdentityHints
 {
-{
     private static readonly string[] TopLevelIdentityFields =
     {
         "sn", "serial", "serialNumber", "serial_number", "duid", "deviceId", "device_id"
+    };
 
 
     /// <summary>从米家设备列表的原始项里提取身份线索：did（含去掉 x. 前缀的主体）与 extra / 顶层里的 sn 等。</summary>
