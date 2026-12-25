@@ -25,7 +25,7 @@ PR2（DTO 拆分 + 纯净文件搬移）：
 - `Models/MijiaDeviceDto.cs` — 设备协议原始数据 DTO + `LenientStringConverter` + `MijiaHome`/`MijiaRoom`；桌面 `MijiaDevice` 组合持有并转发，展示状态留桌面
 - `Models/MijiaScene.cs` — 场景 / 自动化协议模型
 - `Services/Scenes/DeviceReplaceMapping.cs`、`Services/Scenes/SceneEnableSync.cs` — 场景设备替换映射与启用同步
-- `Models/AirerSchema.cs`、`Models/CameraViewpoint.cs`、`Models/RoomIndex.cs`、`Models/ScaleBodyTypeCell.cs`、`Models/ScaleMetricItem.cs`、`Models/AiChatModels.cs`、`Models/AccountRecord.cs` — 零依赖纯模型
+- `Models/AirerSchema.cs`、`Models/CameraViewpoint.cs`、`Models/RoomIndex.cs`、`Models/AiChatModels.cs`、`Models/AccountRecord.cs` — 零依赖纯模型
 
 ## 后续计划
 
