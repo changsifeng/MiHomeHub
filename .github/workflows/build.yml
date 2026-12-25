@@ -120,12 +120,16 @@ jobs:
           arch: x86_64
           target: google_apis
           script: |
+            exec > emu.log 2>&1; set -x
             APK=$(ls apk-x64/*-Signed.apk)
-            adb install -r "$APK"
-            adb shell monkey -p io.github.changsifeng.mihomehub -c android.intent.category.LAUNCHER 1
+            adb install -r "$APK" || true
+            adb shell monkey -p io.github.changsifeng.mihomehub -c android.intent.category.LAUNCHER 1 || true
             sleep 12
-            adb exec-out screencap -p > screenshot-login.png
-            adb shell uiautomator dump /sdcard/ui.xml; adb pull /sdcard/ui.xml ui.xml || true
+            adb exec-out screencap -p > screenshot-login.png || true
+            adb shell uiautomator dump /sdcard/ui.xml || true
+            adb pull /sdcard/ui.xml ui.xml || true
+            adb logcat -d > logcat.txt || true
+            ls -la
       - uses: actions/upload-artifact@v4
         with:
           name: android-screenshot-${{ github.run_number }}
@@ -140,7 +144,7 @@ jobs:
           git config user.email github-actions@github.com
           git checkout --orphan screenshots-tmp
           git rm -rf --cached . >/dev/null 2>&1 || true
-          git add -f screenshot-login.png ui.xml 2>/dev/null || echo no-screenshot > fail.txt && git add -f fail.txt
+          for f in screenshot-login.png ui.xml emu.log logcat.txt; do [ -f "$f" ] && git add -f "$f"; done; ls -la > ls.txt; git add -f ls.txt
           git commit -m "screenshot run ${{ github.run_number }} ${{ github.sha }}"
           git push -f origin HEAD:screenshots
 
