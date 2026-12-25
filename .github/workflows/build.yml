@@ -120,18 +120,15 @@ jobs:
           arch: x86_64
           target: google_apis
           script: |
-            exec > emu.log 2>&1; set -x
-            APK=$(ls apk-x64/*-Signed.apk)
-            adb install -r "$APK" || true
-            ACT=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER io.github.changsifeng.mihomehub | tail -1 | tr -d '\r')
-            echo "activity=$ACT"
-            adb shell am start -n "$ACT" || true
+            ls -la apk-x64 > emu.log 2>&1
+            adb install -r apk-x64/*-Signed.apk >> emu.log 2>&1 || true
+            adb shell pm list packages | grep mihomehub >> emu.log 2>&1 || true
+            adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER io.github.changsifeng.mihomehub >> emu.log 2>&1 || true
+            adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p io.github.changsifeng.mihomehub >> emu.log 2>&1 || true
             sleep 12
+            adb shell dumpsys window windows | grep -i mihomehub >> emu.log 2>&1 || true
             adb exec-out screencap -p > screenshot-login.png || true
-            adb shell uiautomator dump /sdcard/ui.xml || true
-            adb pull /sdcard/ui.xml ui.xml || true
             adb logcat -d > logcat.txt || true
-            ls -la
       - uses: actions/upload-artifact@v4
         with:
           name: android-screenshot-${{ github.run_number }}
