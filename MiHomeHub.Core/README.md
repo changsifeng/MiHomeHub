@@ -23,3 +23,7 @@
 - PR2：从 `MijiaDevice` 拆纯 DTO 进 Core，展示状态留桌面
 - PR3：存储/遥测/第三方接口化，`MijiaAuth` / `MijiaClient` / `CameraCloudClient` 进 Core
 - PR4：安卓壳（Avalonia 12）最小登录闭环
+
+## 验收
+
+桌面行为不变为验收线：每步抽离 PR 须 CI verify（构建 + 测试）全绿后才合并。
