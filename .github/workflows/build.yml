@@ -98,13 +98,15 @@ jobs:
           java-version: '21'
       - name: Install Android workload
         run: dotnet workload install android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Publish x86_64 APK
-        run: >
-          dotnet publish MiHomeHub.Android/MiHomeHub.Android.csproj
-          -c Debug -f net10.0-android -r android-x64
-          -p:RuntimeIdentifiers=android-x64
-          -p:AndroidPackageFormats=apk -p:EmbedAssembliesIntoApk=true
-          -p:AcceptAndroidSDKLicenses=true
+        run: |
+          set -o pipefail
+          dotnet publish MiHomeHub.Android/MiHomeHub.Android.csproj -c Debug -f net10.0-android -r android-x64 -p:RuntimeIdentifiers=android-x64 -p:AndroidPackageFormats=apk -p:EmbedAssembliesIntoApk=true -p:AcceptAndroidSDKLicenses=true 2>&1 | tee publish.log
       - name: Emulator screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -126,12 +128,13 @@ jobs:
             ui.xml
           retention-days: 14
       - name: Push screenshot to screenshots branch
+        if: always()
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git checkout --orphan screenshots-tmp
           git rm -rf --cached . >/dev/null 2>&1 || true
-          git add -f screenshot-login.png ui.xml 2>/dev/null || git add -f screenshot-login.png
+          git add -f screenshot-login.png ui.xml publish.log 2>/dev/null || git add -f publish.log
           git commit -m "screenshot run ${{ github.run_number }} ${{ github.sha }}"
           git push -f origin HEAD:screenshots
 
