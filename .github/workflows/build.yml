@@ -79,7 +79,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MiHomeHub-android-debug-${{ github.run_number }}
-          path: MiHomeHub.Android/bin/Debug/net10.0-android/**/*-Signed.apk
+          path: MiHomeHub.Android/bin/Debug/net10.0-android/android-arm64/publish/*-Signed.apk
           if-no-files-found: error
           retention-days: 14
   package:

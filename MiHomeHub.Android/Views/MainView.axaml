@@ -8,7 +8,7 @@
     <DockPanel>
         <!-- 顶部标题 -->
         <StackPanel DockPanel.Dock="Top" Margin="20,18,20,8" Spacing="2">
-            <TextBlock Text="MiHomeHub" FontSize="26" FontWeight="Bold"
+            <TextBlock Text="MiHomeHub v0.2" FontSize="26" FontWeight="Bold"
                        Foreground="{DynamicResource PrimaryText}" />
             <TextBlock Text="{Binding StatusText}" FontSize="13" TextWrapping="Wrap"
                        Foreground="{DynamicResource SecondaryText}" />

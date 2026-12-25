@@ -11,8 +11,8 @@
     <!-- 占位包名/应用名：正式对外发布前定死，发布后不可改（换包名=新应用，数据不迁移） -->
     <ApplicationId>io.github.changsifeng.mihomehub</ApplicationId>
     <ApplicationTitle>MiHomeHub</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
   </PropertyGroup>
