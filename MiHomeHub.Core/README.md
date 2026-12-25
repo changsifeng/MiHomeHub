@@ -27,9 +27,15 @@ PR2（DTO 拆分 + 纯净文件搬移）：
 - `Services/Scenes/DeviceReplaceMapping.cs`、`Services/Scenes/SceneEnableSync.cs` — 场景设备替换映射与启用同步
 - `Models/AirerSchema.cs`、`Models/CameraViewpoint.cs`、`Models/RoomIndex.cs`、`Models/AiChatModels.cs`、`Models/AccountRecord.cs` — 零依赖纯模型
 
+PR3a（Auth 接口化 + 摄像头云回看进 Core）：
+
+- `Services/IAuthCredentialStore.cs` — 凭证存储接口（只认 AuthData 存取）；桌面实现 `DesktopAuthCredentialStore`（auth.json 本机加密/迁移）留桌面，安卓 PR4 用 Keystore 实现
+- `Services/MijiaAuth.cs` — 扫码登录/续期协议；存储与日志经构造注入，静态入口由壳 Configure 一次
+- `Services/CameraMedia/CameraCloudClient.cs`、`CloudClip.cs` — 云回看事件/录像/缩略图；参数收 `MijiaDeviceDto`，缓存路径由调用方拼
+
 ## 后续计划
 
-- PR3：存储/遥测/第三方接口化，`MijiaAuth` / `MijiaClient` / `CameraCloudClient` 进 Core
+- PR3b：`MijiaClient` 接口化（第三方分流/场景版本）进 Core
 - PR4：安卓壳（Avalonia 12）最小登录闭环
 
 ## 验收

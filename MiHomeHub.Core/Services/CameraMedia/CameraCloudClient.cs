@@ -40,12 +40,15 @@ public sealed class CameraCloudClient : IDisposable
     };
 
     private readonly MijiaAuth _auth;
+    private readonly Action<string>? _debugLog;
     private readonly HttpClient _http;
     private string? _host;
 
-    public CameraCloudClient(MijiaAuth? auth = null)
+    /// <param name="debugLog">可选调试日志（缩略图失败原因）；null 时不打，Core 默认无诊断。</param>
+    public CameraCloudClient(MijiaAuth? auth = null, Action<string>? debugLog = null)
     {
         _auth = auth ?? MijiaAuth.LoadCurrent();
+        _debugLog = debugLog;
         _http = new HttpClient(new HttpClientHandler
         {
             AllowAutoRedirect = false,
@@ -106,7 +109,7 @@ public sealed class CameraCloudClient : IDisposable
     /// 自动翻页；单页上限 50，官方超过 60 会报 400201。
     /// </summary>
     public async Task<List<CameraCloudEvent>> GetEventsAsync(
-        MijiaDevice device, DateTime day, CancellationToken ct = default)
+        MijiaDeviceDto device, DateTime day, CancellationToken ct = default)
     {
         var begin = new DateTime(day.Year, day.Month, day.Day, 0, 0, 0, DateTimeKind.Local);
         var end = begin.AddDays(1);
@@ -167,7 +170,7 @@ public sealed class CameraCloudClient : IDisposable
     /// 一分钟一拍也只花一次请求。返回按时间从新到旧。
     /// </summary>
     public async Task<List<CameraCloudEvent>> GetRecentEventsAsync(
-        MijiaDevice device, int lookbackSeconds, CancellationToken ct = default)
+        MijiaDeviceDto device, int lookbackSeconds, CancellationToken ct = default)
     {
         var endMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var beginMs = endMs - Math.Max(30, lookbackSeconds) * 1000L;
@@ -273,7 +276,7 @@ public sealed class CameraCloudClient : IDisposable
 
     /// <summary>取一条事件对应的 m3u8：key 地址、IV、各分片地址与时长。</summary>
     public async Task<CameraCloudPlaylist> GetPlaylistAsync(
-        MijiaDevice device, CameraCloudEvent ev, CancellationToken ct = default)
+        MijiaDeviceDto device, CameraCloudEvent ev, CancellationToken ct = default)
     {
         var data = new Dictionary<string, string>
         {
@@ -301,7 +304,7 @@ public sealed class CameraCloudClient : IDisposable
 
     /// <summary>下载并解密全部分片，封装成可直接播放 / 导出的片段。</summary>
     public async Task<CloudClip> DownloadClipAsync(
-        MijiaDevice device, CameraCloudEvent ev,
+        MijiaDeviceDto device, CameraCloudEvent ev,
         IProgress<(int Done, int Total)>? progress = null,
         CancellationToken ct = default)
     {
@@ -345,17 +348,20 @@ public sealed class CameraCloudClient : IDisposable
         return new CloudClip(segments, durations, playlist);
     }
 
-    /// <summary>事件缩略图的本地缓存路径，云回看列表和告警提示共用，取过一次就不用再下载。</summary>
-    public static string ThumbCachePath(CameraCloudEvent ev)
+    /// <summary>
+    /// 事件缩略图缓存文件名（纯 key 清洗，不含目录）：缓存根目录是各平台壳的路径语义，
+    /// 调用方自己拼（如桌面 AppPaths.Dir/camera/cloud/thumb/ + 本文件名）。
+    /// </summary>
+    public static string ThumbCacheFileName(CameraCloudEvent ev)
     {
         var key = ev.FileId.Length > 0 ? ev.FileId : $"{ev.CreateTimeMs}_{ev.EventType}";
         foreach (var c in Path.GetInvalidFileNameChars()) key = key.Replace(c, '_');
         if (key.Length > 80) key = key[..80];
-        return Path.Combine(AppPaths.Dir, "camera", "cloud", "thumb", key + ".jpg");
+        return key + ".jpg";
     }
 
     /// <summary>事件缩略图：每次随机 IV，用 ssecurity 解 ssecurity 对应的 AES-128 图片。</summary>
-    public async Task<byte[]?> GetThumbnailAsync(MijiaDevice device, CameraCloudEvent ev, CancellationToken ct = default)
+    public async Task<byte[]?> GetThumbnailAsync(MijiaDeviceDto device, CameraCloudEvent ev, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(ev.ImgStoreId)) return null;
 
@@ -400,8 +406,7 @@ public sealed class CameraCloudClient : IDisposable
         }
         catch (Exception ex)
         {
-            if (Environment.GetEnvironmentVariable("MIHOME_THUMB_DEBUG") == "1")
-                Console.WriteLine("thumb failed: " + ex.GetBaseException().Message);
+            _debugLog?.Invoke("thumb failed: " + ex.GetBaseException().Message);
             return null;
         }
     }

@@ -41,6 +41,15 @@ internal sealed class Program
         // 「卡死 / 闪退」，没有现场信息就无从定位。这里尽量早挂上，连启动期异常一起收。
         Services.RuntimeDiagnostics.Install();
 
+        // 登录凭证存储注入 Core 的 MijiaAuth：桌面实现 auth.json 本机加密，
+        // 当前账号同步给设备缓存分层，关持久化时清设备缓存。
+        // 必须早于探针与主界面：两边都经静态入口 LoadOrEmpty/LoadCurrent 读凭证。
+        MijiaAuth.Configure(
+            new DesktopAuthCredentialStore(),
+            Services.RuntimeDiagnostics.Note,
+            uid => AccountStore.ActiveUid = uid,
+            DeviceCacheStore.Clear);
+
         // 所有只读诊断探针集中在这里：命中就执行并退出（见 Services/Diagnostics/ProbeLauncher）。
         if (ProbeLauncher.RunIfRequested(args)) return;
 

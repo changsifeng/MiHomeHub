@@ -68,7 +68,7 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
         _device = device;
         _log = log;
         _focusEvent = focusEvent;
-        _client = new CameraCloudClient();
+        _client = new CameraCloudClient(debugLog: Environment.GetEnvironmentVariable("MIHOME_THUMB_DEBUG") == "1" ? msg => Console.WriteLine(msg) : null);
         _selectedDate = DateTime.Today;
         if (focusEvent != null && focusEvent.CreateTimeMs > 0)
         {
@@ -427,7 +427,7 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
 
         try
         {
-            var list = await _client.GetEventsAsync(_device, SelectedDate, ct).ConfigureAwait(true);
+            var list = await _client.GetEventsAsync(_device.Info, SelectedDate, ct).ConfigureAwait(true);
             if (ct.IsCancellationRequested) return;
 
             foreach (var ev in list) Events.Add(new CloudEventItem(ev));
@@ -509,7 +509,7 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
         {
         }
 
-        var bytes = await _client.GetThumbnailAsync(_device, ev, ct).ConfigureAwait(false);
+        var bytes = await _client.GetThumbnailAsync(_device.Info, ev, ct).ConfigureAwait(false);
         if (bytes != null)
         {
             try
@@ -524,7 +524,8 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
         return bytes;
     }
 
-    private static string ThumbPath(CameraCloudEvent ev) => CameraCloudClient.ThumbCachePath(ev);
+    private static string ThumbPath(CameraCloudEvent ev) =>
+        Path.Combine(AppPaths.Dir, "camera", "cloud", "thumb", CameraCloudClient.ThumbCacheFileName(ev));
 
     // ===== 播放 =====
 
@@ -618,7 +619,7 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
         {
             var progress = new Progress<(int Done, int Total)>(p =>
                 StageStatus = $"正在取云端片段 {p.Done}/{p.Total}");
-            var clip = await _client.DownloadClipAsync(_device, item.Event, progress, ct).ConfigureAwait(true);
+            var clip = await _client.DownloadClipAsync(_device.Info, item.Event, progress, ct).ConfigureAwait(true);
             if (ct.IsCancellationRequested || !ReferenceEquals(SelectedEvent, item)) return;
 
             _clip = clip;
@@ -661,7 +662,7 @@ public partial class CameraCloudVm : ObservableObject, IDisposable
             if (clip == null || !ReferenceEquals(_clipEvent, item.Event))
             {
                 StageStatus = "正在准备导出…";
-                clip = await _client.DownloadClipAsync(_device, item.Event).ConfigureAwait(true);
+                clip = await _client.DownloadClipAsync(_device.Info, item.Event).ConfigureAwait(true);
                 _clip = clip;
                 _clipEvent = item.Event;
                 HasClip = true;

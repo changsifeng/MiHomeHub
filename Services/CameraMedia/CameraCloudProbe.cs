@@ -32,14 +32,14 @@ internal static class CameraCloudProbe
             Model = model,
         };
 
-        using var client = new CameraCloudClient();
+        using var client = new CameraCloudClient(debugLog: Environment.GetEnvironmentVariable("MIHOME_THUMB_DEBUG") == "1" ? msg => Console.WriteLine(msg) : null);
         if (!client.HasLogin)
         {
             Console.WriteLine("没有米家登录态");
             return;
         }
 
-        var events = await client.GetEventsAsync(device, day).ConfigureAwait(false);
+        var events = await client.GetEventsAsync(device.Info, day).ConfigureAwait(false);
         Console.WriteLine($"events={events.Count} day={day:yyyy-MM-dd}");
         for (var i = 0; i < events.Count; i++)
         {
@@ -50,11 +50,11 @@ internal static class CameraCloudProbe
 
         var pick = events[Math.Clamp(index, 0, events.Count - 1)];
         Console.WriteLine($"pick {pick.LocalTime:HH:mm:ss} {pick.DurationSeconds:F1}s {pick.EventType}");
-        var thumb = await client.GetThumbnailAsync(device, pick).ConfigureAwait(false);
+        var thumb = await client.GetThumbnailAsync(device.Info, pick).ConfigureAwait(false);
         Console.WriteLine(thumb == null
             ? "thumb null"
             : $"thumb {thumb.Length}B jpeg={thumb.Length >= 2 && thumb[0] == 0xFF && thumb[1] == 0xD8}");
-        var clip = await client.DownloadClipAsync(device, pick).ConfigureAwait(false);
+        var clip = await client.DownloadClipAsync(device.Info, pick).ConfigureAwait(false);
         Console.WriteLine($"clip segments={clip.Segments.Count} frames={clip.FrameCount} duration={clip.Duration:F3}s fps={clip.Fps:F2}");
         Console.WriteLine("segment frames: " + string.Join(",", clip.SegmentFrames));
 
