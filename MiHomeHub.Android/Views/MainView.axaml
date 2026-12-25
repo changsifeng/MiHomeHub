@@ -45,6 +45,7 @@
             </Grid>
         </Border>
 
+        <Grid>
         <!-- 未登录：扫码，整体垂直居中，所有元素水平居中 -->
         <Grid IsVisible="{Binding !IsLoggedIn}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <StackPanel Spacing="16" VerticalAlignment="Center" HorizontalAlignment="Center" Width="264">
@@ -169,7 +170,8 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-        </DockPanel>
+            </Grid>
+    </DockPanel>
 
         <!-- 我的页 -->
         <StackPanel IsVisible="{Binding ShowMeTab}" Margin="16,6,16,16" Spacing="12">
