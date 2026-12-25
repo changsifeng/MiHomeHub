@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -223,7 +224,7 @@ public partial class MainViewModel : ObservableObject
             await gate.WaitAsync();
             try
             {
-                var spec = await GetSpecAsync(card.Device);
+                var (spec, _) = await GetSpecAsync(card.Device);
                 var on = spec?.Properties.FirstOrDefault(p => p.IsOn && p.Writable && p.IsBool);
                 if (on == null) return;
                 card.OnProp = (on.Siid, on.Piid);
@@ -240,23 +241,50 @@ public partial class MainViewModel : ObservableObject
         }));
     }
 
-    private async Task<DeviceSpec?> GetSpecAsync(MijiaDeviceDto device)
+    private static readonly HttpClient SpecHttp = new() { Timeout = TimeSpan.FromSeconds(15) };
+
+    /// <summary>
+    /// 拉规格：先设备级 getspec，拿不到/解析为空再走公开规格站（桌面 DeviceSpecService 同款兜底，
+    /// 音箱等设备 getspec 常返回空）。失败不缓存、错误带回详情页显示，不吞。
+    /// </summary>
+    private async Task<(DeviceSpec? Spec, string? Error)> GetSpecAsync(MijiaDeviceDto device)
     {
         var key = string.IsNullOrEmpty(device.SpecType) ? device.Did : device.SpecType;
-        if (_specCache.TryGetValue(key, out var cached)) return cached;
-        DeviceSpec? spec = null;
+        if (_specCache.TryGetValue(key, out var cached) && cached != null) return (cached, null);
+        var errors = new List<string>();
         try
         {
             var root = await Client.GetSpecAsync(device.Did);
             var parsed = DeviceSpecParser.ParseRoot(root);
-            if (parsed.Valid) spec = parsed;
+            if (parsed.Valid) { _specCache[key] = parsed; return (parsed, null); }
+            errors.Add("设备级规格为空");
         }
-        catch
+        catch (Exception ex) { errors.Add($"设备级规格失败：{ex.Message}"); }
+
+        foreach (var type in PublicSpecTypes(device))
         {
-            // 规格拉不到按无规格处理，详情页给出提示
+            try
+            {
+                var url = "https://miot-spec.org/miot-spec-v2/instance?type=" + Uri.EscapeDataString(type);
+                var json = await SpecHttp.GetStringAsync(url);
+                using var doc = JsonDocument.Parse(json);
+                var parsed = DeviceSpecParser.ParseRoot(doc.RootElement);
+                if (parsed.Valid) { _specCache[key] = parsed; return (parsed, null); }
+                errors.Add($"公开规格为空（{type}）");
+            }
+            catch (Exception ex) { errors.Add($"公开规格失败：{ex.Message}"); }
         }
-        _specCache[key] = spec;
-        return spec;
+        if (string.IsNullOrWhiteSpace(device.SpecType)) errors.Add("设备未上报 spec_type");
+        return (null, string.Join("；", errors));
+    }
+
+    private static IEnumerable<string> PublicSpecTypes(MijiaDeviceDto device)
+    {
+        var specType = device.SpecType?.Trim() ?? "";
+        if (specType.Length == 0) yield break;
+        yield return specType;
+        var parts = specType.Split(':');
+        if (parts.Length >= 8) yield return string.Join(':', parts.Take(parts.Length - 1));
     }
 
     private async Task ToggleCardAsync(DeviceCardViewModel card, bool target)
@@ -284,10 +312,10 @@ public partial class MainViewModel : ObservableObject
         DetailStatus = "正在加载规格…";
         try
         {
-            var spec = await GetSpecAsync(card.Device);
+            var (spec, specError) = await GetSpecAsync(card.Device);
             if (spec == null)
             {
-                DetailStatus = "这台设备没有可用的 MIoT 规格，暂时无法控制";
+                DetailStatus = $"没有可用的 MIoT 规格：{specError}";
                 return;
             }
 
