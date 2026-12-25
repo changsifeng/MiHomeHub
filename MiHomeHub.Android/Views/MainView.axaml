@@ -170,6 +170,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+        </DockPanel>
 
         <!-- 我的页 -->
         <StackPanel IsVisible="{Binding ShowMeTab}" Margin="16,6,16,16" Spacing="12">
