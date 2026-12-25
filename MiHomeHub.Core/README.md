@@ -11,16 +11,24 @@
 命名空间暂时保持 `MiHomeHub.Models` / `MiHomeHub.Services` 不变，
 保证文件搬移是 move-only、桌面调用方零改动；等抽离稳定后再统一改名。
 
-## 当前内容（PR1：骨架 + 纯文件搬移）
+## 当前内容
+
+PR1（骨架 + 纯文件搬移）：
 
 - `Services/MijiaCrypto.cs` — 米家云端请求加密/签名（RC4、SHA1/SHA256）
 - `Services/MijiaApiException.cs` — 米家云端业务错误
 - `Models/DeviceSpec.cs` — MIoT 设备规格模型
 - `Models/AuthData.cs` — 登录凭证模型（仅模型，存储实现不在 Core）
 
+PR2（DTO 拆分 + 纯净文件搬移）：
+
+- `Models/MijiaDeviceDto.cs` — 设备协议原始数据 DTO + `LenientStringConverter` + `MijiaHome`/`MijiaRoom`；桌面 `MijiaDevice` 组合持有并转发，展示状态留桌面
+- `Models/MijiaScene.cs` — 场景 / 自动化协议模型
+- `Services/Scenes/DeviceReplaceMapping.cs`、`Services/Scenes/SceneEnableSync.cs` — 场景设备替换映射与启用同步
+- `Models/AirerSchema.cs`、`Models/CameraViewpoint.cs`、`Models/RoomIndex.cs`、`Models/AiChatModels.cs`、`Models/AccountRecord.cs` — 零依赖纯模型
+
 ## 后续计划
 
-- PR2：从 `MijiaDevice` 拆纯 DTO 进 Core，展示状态留桌面
 - PR3：存储/遥测/第三方接口化，`MijiaAuth` / `MijiaClient` / `CameraCloudClient` 进 Core
 - PR4：安卓壳（Avalonia 12）最小登录闭环
 
