@@ -132,3 +132,6 @@ Glass.lib
 *.keystore
 *.apk
 *.aab
+
+# 固定 debug 签名（仅测试包，正式签名勿入库）
+!MiHomeHub.Android/debug.keystore
