@@ -40,6 +40,10 @@ public partial class MainViewModel : ObservableObject
     public bool ShowDevicesTab => IsLoggedIn && !ShowDetail && SelectedTab == 0;
     public bool ShowScenesTab => IsLoggedIn && !ShowDetail && SelectedTab == 1;
     public bool ShowMeTab => IsLoggedIn && !ShowDetail && SelectedTab == 2;
+    public bool IsDevicesTabSelected => SelectedTab == 0;
+    public bool IsScenesTabSelected => SelectedTab == 1;
+    public bool IsMeTabSelected => SelectedTab == 2;
+    public string VersionText => "0.3.0";
     public string AccountText => IsLoggedIn ? $"已登录 · 账号 {_auth.Auth.UserId}" : "未登录";
     public string DetailTitle => SelectedDevice?.Name ?? "";
     public string DetailSubtitle => SelectedDevice == null
@@ -61,6 +65,9 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowDevicesTab));
         OnPropertyChanged(nameof(ShowScenesTab));
         OnPropertyChanged(nameof(ShowMeTab));
+        OnPropertyChanged(nameof(IsDevicesTabSelected));
+        OnPropertyChanged(nameof(IsScenesTabSelected));
+        OnPropertyChanged(nameof(IsMeTabSelected));
     }
 
     public MainViewModel()

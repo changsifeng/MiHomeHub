@@ -3,6 +3,61 @@
              x:Class="MiHomeHub.Android.App">
     <Application.Styles>
         <FluentTheme />
+        <!-- 底部导航：图标+文字居中，选中主色 / 未选中灰 -->
+        <Style Selector="Button.nav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.nav TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.nav.selected TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <!-- 主按钮 -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- 次级按钮（卡片底色） -->
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <!-- 文字按钮 -->
+        <Style Selector="Button.text">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- 卡片整块点击层 -->
+        <Style Selector="Button.cardTap">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
     </Application.Styles>
     <Application.Resources>
         <ResourceDictionary>
@@ -10,24 +65,30 @@
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="PageBackground" Color="#F4F5F7" />
                     <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="CardBorder" Color="#E3E6EA" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#E6E9ED" />
+                    <SolidColorBrush x:Key="IconBackground" Color="#EEF1F5" />
                     <SolidColorBrush x:Key="PrimaryText" Color="#1A1D21" />
-                    <SolidColorBrush x:Key="SecondaryText" Color="#7A828C" />
+                    <SolidColorBrush x:Key="SecondaryText" Color="#8A929C" />
                     <SolidColorBrush x:Key="AccentBrush" Color="#FF6A00" />
+                    <SolidColorBrush x:Key="AccentSoft" Color="#FFF1E6" />
                     <SolidColorBrush x:Key="OnlineBrush" Color="#22B573" />
-                    <SolidColorBrush x:Key="OfflineBrush" Color="#C4C9CF" />
+                    <SolidColorBrush x:Key="OfflineBrush" Color="#C9CED6" />
                     <SolidColorBrush x:Key="NavBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#E5484D" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="PageBackground" Color="#14171B" />
                     <SolidColorBrush x:Key="CardBackground" Color="#1F242B" />
                     <SolidColorBrush x:Key="CardBorder" Color="#2C333D" />
+                    <SolidColorBrush x:Key="IconBackground" Color="#272E37" />
                     <SolidColorBrush x:Key="PrimaryText" Color="#F2F4F7" />
                     <SolidColorBrush x:Key="SecondaryText" Color="#9AA4B0" />
                     <SolidColorBrush x:Key="AccentBrush" Color="#FF7A1A" />
+                    <SolidColorBrush x:Key="AccentSoft" Color="#3A2A1E" />
                     <SolidColorBrush x:Key="OnlineBrush" Color="#2ECC71" />
                     <SolidColorBrush x:Key="OfflineBrush" Color="#4A525C" />
                     <SolidColorBrush x:Key="NavBackground" Color="#1A1F26" />
+                    <SolidColorBrush x:Key="DangerBrush" Color="#FF6369" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
