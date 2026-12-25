@@ -22,4 +22,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- 桌面探针读写 CameraCloudClient 的 internal 诊断钩子，测试用 internal 辅助；
+       只开给桌面与测试程序集，不扩大公开 API。 -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="MiHomeHub" />
+    <InternalsVisibleTo Include="MiHomeHub.Tests" />
+  </ItemGroup>
+
 </Project>

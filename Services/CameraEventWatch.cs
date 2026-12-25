@@ -111,7 +111,7 @@ public sealed class CameraEventWatch : IDisposable
 
         // CameraCloudClient 在构造时抓登录 Cookie：换账号后必须重建，不能复用旧实例
         _client?.Dispose();
-        _client = new CameraCloudClient();
+        _client = new CameraCloudClient(debugLog: Environment.GetEnvironmentVariable("MIHOME_THUMB_DEBUG") == "1" ? msg => Console.WriteLine(msg) : null);
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_pollSeconds) };
         _timer.Tick += (_, _) => _ = PollAsync();
         _timer.Start();
@@ -167,7 +167,7 @@ public sealed class CameraEventWatch : IDisposable
                 List<CameraCloudEvent> events;
                 try
                 {
-                    events = await _client.GetRecentEventsAsync(d, _lookbackSeconds).ConfigureAwait(true);
+                    events = await _client.GetRecentEventsAsync(d.Info, _lookbackSeconds).ConfigureAwait(true);
                 }
                 catch (Exception ex)
                 {
@@ -227,14 +227,14 @@ public sealed class CameraEventWatch : IDisposable
         if (_client == null || string.IsNullOrEmpty(ev.ImgStoreId)) return null;
         try
         {
-            var file = CameraCloudClient.ThumbCachePath(ev);
+            var file = Path.Combine(AppPaths.Dir, "camera", "cloud", "thumb", CameraCloudClient.ThumbCacheFileName(ev));
             byte[]? bytes = null;
             if (File.Exists(file)) bytes = await File.ReadAllBytesAsync(file).ConfigureAwait(true);
             if (bytes == null || bytes.Length == 0)
             {
                 // 限制画面传输时只用已有缩略图，保留文字告警和用户主动打开的云回看。
                 if (AppSettingsStore.CameraLanOnly) return null;
-                bytes = await _client.GetThumbnailAsync(device, ev).ConfigureAwait(true);
+                bytes = await _client.GetThumbnailAsync(device.Info, ev).ConfigureAwait(true);
                 if (bytes != null && bytes.Length > 0)
                 {
                     try

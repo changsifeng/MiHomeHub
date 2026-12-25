@@ -71,7 +71,7 @@ internal static class CameraEventProbe
         var text = new StringBuilder();
         text.AppendLine($"day={day:yyyy-MM-dd} did={did} model={model}");
 
-        using var client = new CameraCloudClient();
+        using var client = new CameraCloudClient(debugLog: Environment.GetEnvironmentVariable("MIHOME_THUMB_DEBUG") == "1" ? msg => Console.WriteLine(msg) : null);
         if (!client.HasLogin)
         {
             text.AppendLine("没有米家登录态");
@@ -90,7 +90,7 @@ internal static class CameraEventProbe
                 CameraCloudClient.EventQueryTweak = tweak;
                 try
                 {
-                    var list = await client.GetEventsAsync(device, day).ConfigureAwait(false);
+                    var list = await client.GetEventsAsync(device.Info, day).ConfigureAwait(false);
                     text.AppendLine($"  {name}: events={list.Count} body={CameraCloudClient.LastRawBodyJson}");
                 }
                 catch (Exception ex)
@@ -104,7 +104,7 @@ internal static class CameraEventProbe
         }
 
         CameraCloudClient.CaptureRawEvents = true;
-        var events = await client.GetEventsAsync(device, day).ConfigureAwait(false);
+        var events = await client.GetEventsAsync(device.Info, day).ConfigureAwait(false);
         // 整份响应体最有信息量（分页标志、单元数组都在里面）；只有拿不到体时才退回单元数组
         var raw = CameraCloudClient.LastRawBodyJson ?? CameraCloudClient.LastRawUnitsJson;
 
