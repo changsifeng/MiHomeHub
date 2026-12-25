@@ -40,7 +40,7 @@ internal static class StateProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         foreach (var (did, siid, piid) in keys)
         {
             string text;

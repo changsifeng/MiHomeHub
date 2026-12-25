@@ -24,7 +24,7 @@ internal static class IconCatalogProbe
             return;
         }
 
-        using var client = new MijiaClient(auth);
+        using var client = DesktopMijiaClient.Create(auth);
         var raw = await client.RequestRawAsync("/v2/device/switch_subclass", new { });
         var path = Path.Combine(AppPaths.DiagnosticsDir, "icon-catalog.json");
         Directory.CreateDirectory(AppPaths.DiagnosticsDir);

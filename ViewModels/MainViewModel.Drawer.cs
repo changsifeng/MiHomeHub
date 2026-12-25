@@ -1524,11 +1524,15 @@ public partial class MainViewModel : ObservableObject
         // 云端家庭列表里已经没有这个家庭（切家 / 强刷还没回来）就跳过，下一次打开详情再对
         if (client.FindHome(home.Id) is not { } homeModel) return;
 
-        var task = client.GetDevicesAsync(homeModel);
+        var task = WrapDevicesAsync(client, homeModel);
         _channelNameRefreshTask = task;
         _channelNameRefreshHomeId = home.Id;
         _ = ApplyChannelRefreshAsync(task);
     }
+
+    /// <summary>协议层返回 DTO，桌面包装成 MijiaDevice 再对名字。</summary>
+    private static async Task<List<MijiaDevice>> WrapDevicesAsync(MijiaClient client, MijiaHome home) =>
+        (await client.GetDevicesAsync(home)).Select(d => new MijiaDevice(d)).ToList();
 
     /// <summary>清单回来后只对名字：云端原名、每路键名一起对齐，不动在线位、开关态和别的字段。</summary>
     private async Task ApplyChannelRefreshAsync(Task<List<MijiaDevice>> task)

@@ -149,7 +149,7 @@ public static class CameraRelayProbe
         }
 
         Console.WriteLine($"-- 云端可达性（读 siid=2 piid=1）共 {cameras.Count} 台 --");
-        using var client = new MijiaClient(auth);
+        using var client = DesktopMijiaClient.Create(auth);
         foreach (var camera in cameras)
         {
             string text;
@@ -205,7 +205,7 @@ public static class CameraRelayProbe
         // 读不回来就是「设备云认为它离线」，那再调多少次都一样。
         try
         {
-            using var readClient = new MijiaClient(auth);
+            using var readClient = DesktopMijiaClient.Create(auth);
             var prop = await readClient.GetPropAsync(device.Did, 2, 1).ConfigureAwait(false);
             var code = prop.TryGetProperty("code", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : 0;
             var value = prop.TryGetProperty("value", out var v) ? v.ToString() : "?";
@@ -226,7 +226,7 @@ public static class CameraRelayProbe
                 return;
             }
 
-            using (var client = new MijiaClient(auth))
+            using (var client = DesktopMijiaClient.Create(auth))
             {
                 await client.RunActionAsync(device.Did, siid, startAiid).ConfigureAwait(false);
             }
@@ -281,7 +281,7 @@ public static class CameraRelayProbe
                 await Task.Delay(3500).ConfigureAwait(false);
                 try
                 {
-                    using var client = new MijiaClient(auth);
+                    using var client = DesktopMijiaClient.Create(auth);
                     await client.RunActionAsync(device.Did, siid, startAiid).ConfigureAwait(false);
                     Console.WriteLine("  会话中途下发动作：成功");
                 }
@@ -311,7 +311,7 @@ public static class CameraRelayProbe
         Console.WriteLine($"-- 收尾 stop-stream：siid={siid} aiid={stopAiid} --");
         try
         {
-            using var client = new MijiaClient(auth);
+            using var client = DesktopMijiaClient.Create(auth);
             await client.RunActionAsync(device.Did, siid, stopAiid).ConfigureAwait(false);
             Console.WriteLine("收尾返回：成功");
         }
@@ -329,7 +329,7 @@ public static class CameraRelayProbe
     {
         try
         {
-            using var client = new MijiaClient(auth);
+            using var client = DesktopMijiaClient.Create(auth);
             var local = await client.GetSpecAsync(device.Did).ConfigureAwait(false);
             if (local.ValueKind == JsonValueKind.Object) return (local, "设备级 getspec");
         }

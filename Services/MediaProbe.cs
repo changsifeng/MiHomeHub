@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using MiHomeHub.Models;
+
 namespace MiHomeHub.Services;
 
 /// <summary>
@@ -46,8 +48,8 @@ internal static class MediaProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
-        var devices = await client.GetAllDevicesAsync();
+        var client = DesktopMijiaClient.Create(auth);
+        var devices = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var speakers = devices.Where(d => d.IsSpeaker ||
                                           (d.SpecType ?? "").Contains("speaker", StringComparison.OrdinalIgnoreCase)).ToList();
         if (!string.IsNullOrWhiteSpace(did))

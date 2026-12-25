@@ -90,7 +90,7 @@ internal static class EnvProbe
             }
         }
 
-        using var client = new MijiaClient(auth);
+        using var client = DesktopMijiaClient.Create(auth);
         var targets = FindTargets(filter);
         if (targets.Count == 0)
         {

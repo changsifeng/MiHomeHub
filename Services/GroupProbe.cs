@@ -47,7 +47,7 @@ internal static class GroupProbe
         if (!auth.HasValidAuth() && !await auth.RefreshServiceTokenAsync())
         { W($"!! 续期失败：{auth.LastRefreshError ?? "未知"}"); Finish(dir); return; }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         var homes = await client.GetHomesAsync(forceRefresh: true);
         if (homes.Count == 0) { W("!! 没有家庭"); Finish(dir); return; }
 

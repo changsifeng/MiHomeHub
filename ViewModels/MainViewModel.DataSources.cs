@@ -160,7 +160,7 @@ public partial class MainViewModel
                 .Where(h => !string.Equals(h.Id, homeId, StringComparison.Ordinal))
                 .Select(async h =>
                 {
-                    try { return await client.GetDevicesAsync(h); }
+                    try { return (await client.GetDevicesAsync(h)).Select(d => new MijiaDevice(d)).ToList(); }
                     catch { return new List<MijiaDevice>(); }
                 })
                 .ToList();

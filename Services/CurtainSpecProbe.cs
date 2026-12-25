@@ -46,7 +46,7 @@ internal static class CurtainSpecProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         JsonElement? specRoot = null;
 
         // 0) 指定了型号：直接走 App 真实的规格加载链路（含公开索引兜底），并把解析出的通道打出来
@@ -81,7 +81,7 @@ internal static class CurtainSpecProbe
         MijiaDevice? me = null;
         try
         {
-            var all = await client.GetAllDevicesAsync();
+            var all = (await client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
             me = all.FirstOrDefault(x => x.Did == did);
             lines.Add(me == null
                 ? $"!! 设备列表里没有 {did}（共 {all.Count} 台）"

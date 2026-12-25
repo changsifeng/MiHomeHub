@@ -43,7 +43,7 @@ internal static class PersonalDeviceProbe
         string raw;
         try
         {
-            var r = await new MijiaClient(auth).GetPersonalDeviceListRawAsync();
+            var r = await DesktopMijiaClient.Create(auth).GetPersonalDeviceListRawAsync();
             raw = r.GetRawText();
         }
         catch (Exception ex)

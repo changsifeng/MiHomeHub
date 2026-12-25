@@ -63,13 +63,13 @@ internal static class TriggerProbe
         {
             W($"!! 续期失败：{auth.LastRefreshError ?? "未知"}"); Finish(); return;
         }
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var homes = await _client.GetHomesAsync(forceRefresh: true);
         var home = homes.FirstOrDefault();
         if (home == null) { W("!! 没有家庭"); Finish(); return; }
 
-        var devices = await _client.GetAllDevicesAsync();
+        var devices = (await _client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var dev = (!string.IsNullOrEmpty(wantDid) ? devices.FirstOrDefault(d => d.Did == wantDid) : null)
                   ?? devices.FirstOrDefault(d => d.SpecType.Contains(":lock:"))
                   ?? devices.FirstOrDefault();
@@ -178,12 +178,12 @@ internal static class TriggerProbe
         {
             W($"!! 续期失败：{auth.LastRefreshError ?? "未知"}"); Finish(); return;
         }
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var home = (await _client.GetHomesAsync(forceRefresh: true)).FirstOrDefault();
         if (home == null) { W("!! 没有家庭"); Finish(); return; }
 
-        var devices = await _client.GetAllDevicesAsync();
+        var devices = (await _client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         var dev = (!string.IsNullOrEmpty(wantDid) ? devices.FirstOrDefault(d => d.Did == wantDid) : null)
                   ?? devices.FirstOrDefault(d => d.SpecType.Contains(":lock:"));
         if (dev == null) { W("!! 没有设备"); Finish(); return; }
@@ -358,7 +358,7 @@ internal static class TriggerProbe
             return;
         }
 
-        _client = new MijiaClient(auth);
+        _client = DesktopMijiaClient.Create(auth);
 
         var homes = await _client.GetHomesAsync(forceRefresh: true);
         var home = homes.FirstOrDefault();
@@ -369,7 +369,7 @@ internal static class TriggerProbe
             return;
         }
 
-        var devices = await _client.GetAllDevicesAsync();
+        var devices = (await _client.GetAllDevicesAsync()).Select(d => new MijiaDevice(d)).ToList();
         MijiaDevice? dev = null;
         if (!string.IsNullOrEmpty(wantDid))
             dev = devices.FirstOrDefault(d => d.Did == wantDid);

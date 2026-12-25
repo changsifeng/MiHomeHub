@@ -172,19 +172,6 @@ public sealed partial class CurtainChannel : ObservableObject, ICurtainMotorStat
 }
 
 /// <summary>
-/// 主位置之外还要一起读 / 一起写的一路位置属性（siid / piid 与量程）。
-/// 易慧家这类系统窗把每扇窗的 current-position-a / target-position-a 放在各自的参数服务里，
-/// 整窗的开度要几路一起写、读数取平均。
-/// </summary>
-public sealed class CurtainPositionRef
-{
-    public int Siid { get; init; }
-    public int Piid { get; init; }
-    public double Min { get; init; }
-    public double Max { get; init; } = 100;
-}
-
-/// <summary>
 /// 窗帘电机的控制参数（按设备规格解析）：电机指令、当前位置与设定位置的真实 siid/piid 与开合值。
 /// 各型号布局差别很大——米家 1S 一类把 motor-control 放在 curtain 服务的 2/2、
 /// 当前位置放在 2/6，平头熊 crus6 则是 2/1 与 2/3；以前写死 2/1、2/3 会把指令写到

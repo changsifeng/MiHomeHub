@@ -45,7 +45,7 @@ internal static class IconProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         var models = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         List<MijiaHome> homes;
@@ -182,7 +182,7 @@ internal static class IconProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         List<MijiaHome> homes;
         try { homes = await client.GetHomesAsync(forceRefresh: true); }
         catch (Exception ex) { W($"!! 家庭列表失败：{ex.Message}"); Finish(); return; }
@@ -234,7 +234,7 @@ internal static class IconProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         var keys = new[] { "model", "name", "icon_real", "icon", "subclass_id", "pdid" };
         foreach (var model in models.Distinct(StringComparer.OrdinalIgnoreCase))
         {
@@ -268,7 +268,7 @@ internal static class IconProbe
             return;
         }
 
-        var client = new MijiaClient(auth);
+        var client = DesktopMijiaClient.Create(auth);
         foreach (var model in models.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             W("");

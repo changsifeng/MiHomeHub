@@ -87,7 +87,7 @@ public static class CameraWake
         actions = ApplyPreference(device, actions);
         if (actions.Length > 0)
         {
-            using var client = new MijiaClient(auth);
+            using var client = DesktopMijiaClient.Create(auth);
             foreach (var hit in actions)
             {
                 try
@@ -148,7 +148,7 @@ public static class CameraWake
             : new { id = 1, method, @params = new { video = "1" } };
         try
         {
-            using var client = new MijiaClient(auth);
+            using var client = DesktopMijiaClient.Create(auth);
             var response = await client.HomeRpcAsync(device.Did, request).WaitAsync(ct).ConfigureAwait(false);
             if (RpcRejected(response))
             {
@@ -388,7 +388,7 @@ public static class CameraWake
         {
             try
             {
-                using var client = new MijiaClient(auth);
+                using var client = DesktopMijiaClient.Create(auth);
                 var local = await client.GetSpecAsync(device.Did).WaitAsync(ct).ConfigureAwait(false);
                 if (local.ValueKind == JsonValueKind.Object && local.TryGetProperty("services", out var services)
                     && services.ValueKind == JsonValueKind.Array && services.GetArrayLength() > 0) return local;

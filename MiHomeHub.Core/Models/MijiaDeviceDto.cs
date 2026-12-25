@@ -120,6 +120,9 @@ public class MijiaDeviceDto
     /// 米家展示顺序是「设备封面 > 型号产品图」，产品配置里没有该型号时（如 togo.light.t1）就靠这个拿图。
     /// </summary>
     [JsonPropertyName("customIconUrl")] public string? CustomIconUrl { get; set; }
+
+    /// <summary>设备组（灯组等多设备虚拟设备，did 形如 group.xxx）。</summary>
+    [JsonIgnore] public bool IsGroup => Did.StartsWith("group.", StringComparison.OrdinalIgnoreCase);
 }
 
 public class MijiaHome

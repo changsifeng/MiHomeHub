@@ -12,25 +12,6 @@ using MiHomeHub.Models;
 
 namespace MiHomeHub.Services;
 
-/// <summary>一条场景 / 自动化在某次改动后的完整快照：整条原始报文，外加当时的名称与启停态。</summary>
-public sealed class SceneVersion
-{
-    /// <summary>记下这一版的时刻（unix 毫秒）。</summary>
-    public long SavedAt { get; set; }
-
-    public string Name { get; set; } = "";
-
-    public bool Enable { get; set; }
-
-    /// <summary>这一版是怎么来的：保存前 / 保存后 / 换设备。</summary>
-    public string Source { get; set; } = "";
-
-    /// <summary>整条原始报文（与编辑接口原样回传用的是同一份结构）。</summary>
-    public string Raw { get; set; } = "";
-
-    [JsonIgnore]
-    public DateTime LocalTime => DateTimeOffset.FromUnixTimeMilliseconds(SavedAt).LocalDateTime;
-}
 
 /// <summary>
 /// 场景 / 自动化的本地版本轨：每次改动前后各留一版，<see cref="Track.Index"/> 指向云端现在这一版，
