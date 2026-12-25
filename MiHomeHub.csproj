@@ -166,6 +166,10 @@
     <!-- MiHomeHub.Core 是独立的协议/模型核心层（ProjectReference 引用，桌面与安卓共用），
          源码不算主工程编译项；命名空间与搬移前一致，调用方零改动 -->
     <Compile Remove="MiHomeHub.Core\**" />
+    <!-- MiHomeHub.Android 是独立安卓壳工程（Avalonia 12），源码与 axaml 不能被桌面通配卷进来 -->
+    <Compile Remove="MiHomeHub.Android\**" />
+    <AvaloniaXaml Remove="MiHomeHub.Android\**" />
+    <None Remove="MiHomeHub.Android\**" />
   </ItemGroup>
 
   <ItemGroup>

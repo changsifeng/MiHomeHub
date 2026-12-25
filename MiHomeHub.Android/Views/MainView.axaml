@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MiHomeHub.Android.ViewModels"
+             xmlns:models="using:MiHomeHub.Models"
+             x:Class="MiHomeHub.Android.Views.MainView"
+             x:DataType="vm:MainViewModel">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <TextBlock Text="MiHomeHub" FontSize="24" FontWeight="Bold" />
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- 未登录：扫码 -->
+        <StackPanel Spacing="12" VerticalAlignment="Center"
+                    IsVisible="{Binding !IsLoggedIn}">
+            <Image Source="{Binding QrImage}" Width="260" Height="260"
+                   HorizontalAlignment="Center" />
+            <Button Content="获取二维码登录" Command="{Binding QrLoginCommand}"
+                    HorizontalAlignment="Center" />
+            <Button Content="取消" Command="{Binding CancelLoginCommand}"
+                    HorizontalAlignment="Center" IsVisible="{Binding IsBusy}" />
+        </StackPanel>
+
+        <!-- 已登录：设备列表（只读，控制在 PR5） -->
+        <DockPanel IsVisible="{Binding IsLoggedIn}">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="12">
+                <Button Content="刷新" Command="{Binding RefreshDevicesCommand}" />
+                <Button Content="退出登录" Command="{Binding LogoutCommand}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Devices}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:MijiaDeviceDto">
+                        <StackPanel Margin="4">
+                            <TextBlock Text="{Binding Name}" FontSize="16" />
+                            <TextBlock Text="{Binding Model}" FontSize="12" Opacity="0.6" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

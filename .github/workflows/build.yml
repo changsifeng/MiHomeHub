@@ -43,7 +43,45 @@ jobs:
       - name: Empty catch report
         shell: pwsh
         run: .\scripts\audit-catches.ps1 -Check
-
+  # 安卓壳（Avalonia 12 + net10.0-android）：与 verify 并行，出可独立安装的 debug APK。
+  android:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.301'
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install Android workload
+        run: dotnet workload install android
+        shell: pwsh
+      - name: Install Android SDK dependencies
+        shell: pwsh
+        run: >
+          dotnet build MiHomeHub.Android/MiHomeHub.Android.csproj
+          -t:InstallAndroidDependencies -f net10.0-android
+          -p:AcceptAndroidSDKLicenses=true
+          "-p:AndroidSdkDirectory=$env:ANDROID_HOME"
+          "-p:JavaSdkDirectory=$env:JAVA_HOME"
+      - name: Publish debug APK
+        shell: pwsh
+        run: >
+          dotnet publish MiHomeHub.Android/MiHomeHub.Android.csproj
+          -c Debug -f net10.0-android -r android-arm64
+          -p:AndroidPackageFormats=apk -p:EmbedAssembliesIntoApk=true
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiHomeHub-android-debug-${{ github.run_number }}
+          path: MiHomeHub.Android/bin/Debug/net10.0-android/**/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 14
   package:
     needs: verify
     strategy:
