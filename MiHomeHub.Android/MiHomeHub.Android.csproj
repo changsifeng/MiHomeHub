@@ -11,11 +11,16 @@
     <!-- 占位包名/应用名：正式对外发布前定死，发布后不可改（换包名=新应用，数据不迁移） -->
     <ApplicationId>io.github.changsifeng.mihomehub</ApplicationId>
     <ApplicationTitle>MiHomeHub</ApplicationTitle>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.1</ApplicationDisplayVersion>
+    <ApplicationVersion>4</ApplicationVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AndroidPackageFormats>apk</AndroidPackageFormats>
-  </PropertyGroup>
+      <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildProjectDirectory)/debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyAlias>mihomehub-debug</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+</PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
