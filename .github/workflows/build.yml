@@ -123,7 +123,9 @@ jobs:
             exec > emu.log 2>&1; set -x
             APK=$(ls apk-x64/*-Signed.apk)
             adb install -r "$APK" || true
-            adb shell monkey -p io.github.changsifeng.mihomehub -c android.intent.category.LAUNCHER 1 || true
+            ACT=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER io.github.changsifeng.mihomehub | tail -1 | tr -d '\r')
+            echo "activity=$ACT"
+            adb shell am start -n "$ACT" || true
             sleep 12
             adb exec-out screencap -p > screenshot-login.png || true
             adb shell uiautomator dump /sdcard/ui.xml || true
