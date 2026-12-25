@@ -47,8 +47,7 @@
 
         <!-- 未登录：扫码，整体垂直居中，所有元素水平居中 -->
         <Grid IsVisible="{Binding !IsLoggedIn}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <StackPanel Spacing="16" VerticalAlignment="Center" HorizontalAlignment="Center"
-                        Margin="32,0">
+            <StackPanel Spacing="16" VerticalAlignment="Center" HorizontalAlignment="Center" Width="264">
                 <TextBlock Text="MiHomeHub" FontSize="24" FontWeight="Bold"
                            HorizontalAlignment="Center" TextAlignment="Center"
                            Foreground="{DynamicResource PrimaryText}" />
@@ -64,7 +63,7 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <Button Classes="primary" Content="获取二维码登录" Command="{Binding QrLoginCommand}"
-                        Width="240" Height="48" HorizontalAlignment="Center" />
+                        Width="264" Height="48" HorizontalAlignment="Center" />
                 <Button Classes="text" Content="取消" Command="{Binding CancelLoginCommand}"
                         Height="40" HorizontalAlignment="Center"
                         IsVisible="{Binding IsBusy}" />

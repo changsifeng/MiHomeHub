@@ -125,7 +125,9 @@ jobs:
             adb shell pm list packages | grep mihomehub >> emu.log 2>&1 || true
             adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER io.github.changsifeng.mihomehub >> emu.log 2>&1 || true
             adb shell am start -n io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity >> emu.log 2>&1 || true
-            sleep 12
+            sleep 8
+            adb shell input tap 160 320 >> emu.log 2>&1 || true
+            sleep 8
             adb shell dumpsys window windows | grep -i mihomehub >> emu.log 2>&1 || true
             adb exec-out screencap -p > screenshot-login.png || true
             adb logcat -d > logcat.txt || true
