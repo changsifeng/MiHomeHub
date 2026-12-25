@@ -1,0 +1,19 @@
+total 38968
+drwxr-xr-x  2 runner runner     4096 Dec 25 11:37 .
+drwxr-xr-x 26 runner runner     4096 Dec 25 11:38 ..
+-rw-r--r--  1 runner runner 39891292 Dec 25 11:37 io.github.changsifeng.mihomehub-Signed.apk
+Performing Streamed Install
+Success
+package:io.github.changsifeng.mihomehub
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity
+Starting: Intent { cmp=io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity }
+  Window #6 Window{e9c2a6a u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity}:
+    mOwnerUid=10192 showForAllUsers=false package=io.github.changsifeng.mihomehub appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=ActivityRecord{d16ccec u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity t8}
+    mActivityRecord=ActivityRecord{d16ccec u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity t8}
+    WindowStateAnimator{b6e1b65 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity}:
+      mSurface=Surface(name=io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity)/@0xf58a03a
+  imeLayeringTarget in display# 0 Window{e9c2a6a u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity}
+  imeInputTarget in display# 0 Window{e9c2a6a u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity}
+  imeControlTarget in display# 0 Window{e9c2a6a u0 io.github.changsifeng.mihomehub/crc6464912801c0d04f92.MainActivity}
