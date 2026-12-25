@@ -163,11 +163,16 @@
     <AvaloniaXaml Remove="artifacts\**" />
     <!-- Sdk 是独立的插件 SDK 工程（ProjectReference 引用），源码不算主工程编译项 -->
     <Compile Remove="Sdk\**" />
+    <!-- MiHomeHub.Core 是独立的协议/模型核心层（ProjectReference 引用，桌面与安卓共用），
+         源码不算主工程编译项；命名空间与搬移前一致，调用方零改动 -->
+    <Compile Remove="MiHomeHub.Core\**" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- 第三方品牌插件 SDK：独立程序集随主程序分发，插件运行期由自定义 AssemblyLoadContext 共享这份类型 -->
     <ProjectReference Include="Sdk\MiHomeHub.Plugin.Sdk\MiHomeHub.Plugin.Sdk.csproj" />
+    <!-- 协议/模型核心层：与平台无关，桌面与安卓共用；禁止反向依赖桌面工程 -->
+    <ProjectReference Include="MiHomeHub.Core\MiHomeHub.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
